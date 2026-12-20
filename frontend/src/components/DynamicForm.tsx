@@ -26,7 +26,7 @@ export default function DynamicForm({ fields, values, errors, onChange }: { fiel
         switch (f.field_type) {
           case "textarea": return <div key={f.key}><TextArea label={label} value={String(values[f.key] ?? "")} error={err} onChange={(e) => set(f.key, e.target.value)} />{hint}</div>;
           case "select": return <div key={f.key}><SelectField label={label} value={String(values[f.key] ?? "")} onChange={(e) => set(f.key, e.target.value)}><option value="">Choose…</option>{f.options.map((o) => <option key={o} value={o}>{o}</option>)}</SelectField>{err && <span className="mt-1 block text-xs text-danger">{err}</span>}{hint}</div>;
-          case "checkbox": return <div key={f.key}><label className="flex items-center gap-2.5 text-sm"><input type="checkbox" checked={values[f.key] === true} onChange={(e) => set(f.key, e.target.checked)} />{f.label}{f.required && " *"}</label>{err && <span className="mt-1 block text-xs text-danger">{err}</span>}{hint}</div>;
+          case "checkbox": return <div key={f.key}><label className="flex items-center gap-2.5 text-sm"><input className="toggle-squash" type="checkbox" checked={values[f.key] === true} onChange={(e) => set(f.key, e.target.checked)} />{f.label}{f.required && " *"}</label>{err && <span className="mt-1 block text-xs text-danger">{err}</span>}{hint}</div>;
           default: return <div key={f.key}><Field label={label} type={f.field_type === "number" ? "number" : f.field_type === "date" ? "date" : "text"} step={f.field_type === "number" ? "any" : undefined} value={String(values[f.key] ?? "")} error={err} onChange={(e) => set(f.key, e.target.value)} />{hint}</div>;
         }
       })}

@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Button, ErrorNote, Field, SelectField, TextArea } from "./ui";
 import { FREQS } from "../lib/tasks";
 import { PRIORITY_LABEL, useMembers } from "../lib/incidents";
@@ -16,6 +16,11 @@ export default function ScheduleForm({ initial, presetAsset, busy, error, submit
   const set = <K extends keyof typeof v>(k: K, val: (typeof v)[K]) => setV((p) => ({ ...p, [k]: val }));
   const nameErr = touched && v.name.trim().length < 2 ? "Enter at least 2 characters" : undefined;
   const dueErr = touched && !v.due ? "Choose when it is next due" : undefined;
+  const errorRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if ((!nameErr && !dueErr) || !errorRef.current) return;
+    errorRef.current.animate([{ transform: "translateX(0)" }, { transform: "translateX(-4px)" }, { transform: "translateX(4px)" }, { transform: "translateX(0)" }], { duration: 260, easing: "ease-out" });
+  }, [nameErr, dueErr]);
   const submit = (e: FormEvent) => {
     e.preventDefault(); setTouched(true);
     if (v.name.trim().length < 2 || !v.due) return;
@@ -24,7 +29,7 @@ export default function ScheduleForm({ initial, presetAsset, busy, error, submit
       assigned_to_id: v.assignee || null, is_active: v.active, checklist: v.checklist.split("\n").map((s) => s.trim()).filter(Boolean), ...(initial ? { next_due: due } : { first_due: due }) });
   };
   return (
-    <form onSubmit={submit} className="space-y-4">
+    <form ref={errorRef} onSubmit={submit} className="space-y-4">
       <Field label="Name" required maxLength={200} autoFocus value={v.name} error={nameErr} onChange={(e) => set("name", e.target.value)} placeholder="e.g. Replace water purifier filter" />
       <TextArea label="Description" value={v.description} onChange={(e) => set("description", e.target.value)} />
       <div className="grid gap-4 sm:grid-cols-2">
@@ -37,8 +42,8 @@ export default function ScheduleForm({ initial, presetAsset, busy, error, submit
         <SelectField label="Priority" value={v.priority} onChange={(e) => set("priority", Number(e.target.value))}>{[1, 2, 3, 4].map((p) => <option key={p} value={p}>P{p} {PRIORITY_LABEL[p]}</option>)}</SelectField>
       </div>
       <TextArea label="Checklist (one item per line, copied onto every task)" value={v.checklist} onChange={(e) => set("checklist", e.target.value)} />
-      <div className="space-y-2 text-sm"><label className="flex items-center gap-2"><input type="checkbox" checked={v.fromCompletion} onChange={(e) => set("fromCompletion", e.target.checked)} />Count the next due date from when it is completed, not from the old due date</label>
-        <label className="flex items-center gap-2"><input type="checkbox" checked={v.active} onChange={(e) => set("active", e.target.checked)} />Active</label></div>
+      <div className="space-y-2 text-sm"><label className="flex items-center gap-2"><input className="toggle-squash" type="checkbox" checked={v.fromCompletion} onChange={(e) => set("fromCompletion", e.target.checked)} />Count the next due date from when it is completed, not from the old due date</label>
+        <label className="flex items-center gap-2"><input className="toggle-squash" type="checkbox" checked={v.active} onChange={(e) => set("active", e.target.checked)} />Active</label></div>
       {error && <ErrorNote message={error} />}
       <div className="flex gap-2"><Button type="submit" variant="primary" busy={busy}>{submitLabel}</Button><Button type="button" variant="ghost" onClick={onCancel}>Cancel</Button></div>
     </form>

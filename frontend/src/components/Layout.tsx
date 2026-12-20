@@ -1,4 +1,4 @@
-﻿import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+﻿import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bell, ChevronsLeft, ChevronsRight, LogOut, Monitor, Moon, MoreHorizontal, Plus, Search, Sun, User as UserIcon, Users, X } from "lucide-react";
@@ -18,11 +18,27 @@ function useOutside(onClose: () => void) {
   return ref;
 }
 
-function Menu({ trigger, children, align = "right", wide = false }: { trigger: (toggle: () => void) => ReactNode; children: (close: () => void) => ReactNode; align?: "left" | "right"; wide?: boolean }) {
+function Menu({ trigger, children, align = "right", wide = false, menuClassName }: { trigger: (toggle: () => void, open: boolean) => ReactNode; children: (close: () => void) => ReactNode; align?: "left" | "right"; wide?: boolean; menuClassName?: string }) {
   const [open, setOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
   const [placement, setPlacement] = useState<{ horizontal: "left" | "right"; vertical: "above" | "below" }>({ horizontal: align, vertical: "below" });
-  const ref = useOutside(() => setOpen(false));
+  const closeTimer = useRef<number | null>(null);
+  const close = () => setOpen(false);
+  const ref = useOutside(close);
   const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (closeTimer.current) window.clearTimeout(closeTimer.current);
+    if (open) {
+      setMounted(true);
+    } else if (mounted) {
+      closeTimer.current = window.setTimeout(() => {
+        setMounted(false);
+        closeTimer.current = null;
+      }, 160);
+    }
+    return () => { if (closeTimer.current) window.clearTimeout(closeTimer.current); };
+  }, [open, mounted]);
 
   useEffect(() => {
     if (!open) return;
@@ -32,7 +48,7 @@ function Menu({ trigger, children, align = "right", wide = false }: { trigger: (
   }, [open]);
 
   useLayoutEffect(() => {
-    if (!open || !menuRef.current || !ref.current) return;
+    if (!mounted || !menuRef.current || !ref.current) return;
     const wrapper = ref.current.getBoundingClientRect();
     const menu = menuRef.current.getBoundingClientRect();
     const padding = 8;
@@ -43,13 +59,13 @@ function Menu({ trigger, children, align = "right", wide = false }: { trigger: (
     const aboveTop = wrapper.top - padding - menu.height;
     const vertical = belowTop + menu.height > window.innerHeight - padding && aboveTop >= padding ? "above" : "below";
     setPlacement({ horizontal, vertical });
-  }, [align, open, ref]);
+  }, [align, mounted, ref]);
 
   const origin = `${placement.vertical === "below" ? "top" : "bottom"} ${placement.horizontal}`;
   return (
     <div ref={ref} className="relative">
-      {trigger(() => setOpen((o) => !o))}
-      {open && <div ref={menuRef} style={{ transformOrigin: origin }} className={cx("lifeops-menu-enter absolute z-40 max-w-[calc(100vw-1rem)] overflow-hidden rounded-xl border border-line bg-surface p-1.5 shadow-2xl", placement.vertical === "above" && "lifeops-menu-enter-above", wide ? "w-96" : "w-64", placement.vertical === "below" ? "top-11" : "bottom-11", placement.horizontal === "right" ? "right-0" : "left-0")}>{children(() => setOpen(false))}</div>}
+      {trigger(() => setOpen((o) => !o), open)}
+      {mounted && <div ref={menuRef} style={{ transformOrigin: origin }} data-menu-open={open} className={cx("lifeops-menu absolute z-40 max-w-[calc(100vw-1rem)] overflow-hidden rounded-xl border border-line bg-surface p-1.5 shadow-2xl", open ? "lifeops-menu-enter" : "lifeops-menu-exit", placement.vertical === "above" && "lifeops-menu-enter-above", wide ? "w-96" : "w-64", placement.vertical === "below" ? "top-11" : "bottom-11", placement.horizontal === "right" ? "right-0" : "left-0", menuClassName)}>{children(close)}</div>}
     </div>
   );
 }
@@ -117,7 +133,7 @@ function NotificationsMenu() {
   const nav = useNavigate();
   const unread = q.data?.unread ?? 0;
   return (
-    <Menu wide trigger={(t) => (
+    <Menu wide menuClassName="lifeops-notification-menu" trigger={(t) => (
       <button onClick={t} aria-label="Notifications" className={cx(iconBtn, "relative")}>
         <Bell className="size-[18px]" />
         {unread > 0 && <span className="absolute right-1.5 top-1.5 grid min-w-4 place-items-center rounded-full bg-accent px-1 text-[9px] font-semibold leading-4 text-accentfg">{unread > 9 ? "9+" : unread}</span>}
@@ -225,9 +241,9 @@ export default function Layout() {
             <Search className="size-4 shrink-0" /><span className="truncate">Search</span><kbd className="ml-auto hidden rounded border border-line px-1.5 font-mono text-[10px] sm:block">Ctrl K</kbd>
           </button>
           <div className="ml-auto flex items-center gap-1">
-            <Menu trigger={(t) => <button onClick={t} aria-label="Quick create" className="grid size-9 place-items-center rounded-lg bg-accent text-accentfg hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"><Plus className="size-4" /></button>}>
-              {(close) => quick.map(([l, p]) => <button key={p} className={itemCls} onClick={() => { nav(p); close(); }}>{l}</button>)}
-            </Menu>
+             <Menu menuClassName="lifeops-quick-menu" trigger={(t, open) => <button onClick={t} aria-label="Quick create" aria-expanded={open} className={cx("lifeops-quick-trigger grid size-9 place-items-center rounded-lg bg-accent text-accentfg hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent", open && "is-open")}><Plus className="size-4" /></button>}>
+               {(close) => quick.map(([l, p], index) => <button key={p} style={{ "--quick-delay": `${index * 22}ms` } as CSSProperties} className={cx(itemCls, "lifeops-quick-item")} onClick={() => { nav(p); close(); }}>{l}</button>)}
+             </Menu>
             <NotificationsMenu />
             <Menu trigger={(t) => <button onClick={t} aria-label="Theme" className={iconBtn}><ThemeIcon className="size-[18px]" /></button>}>
               {(close) => themes.map(([v, l, I]) => <button key={v} className={cx(itemCls, prefs.theme === v && "text-accent")} onClick={() => { switchTheme(v); close(); }}><I className="size-4" />{l}</button>)}

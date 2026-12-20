@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Button, ErrorNote, Field, SelectField, TextArea } from "./ui";
 import { useAssetOptions } from "../lib/household";
 import { LEVEL_LABEL, PRIORITY_LABEL, useCategories, useMembers, useMeta, type Incident } from "../lib/incidents";
@@ -32,12 +32,17 @@ export default function IncidentForm({ initial, submitLabel, busy, error, onSubm
   const priority = meta?.priority_matrix.find((m) => m.impact === v.impact && m.urgency === v.urgency)?.priority;
   const set = <K extends keyof IncidentValues>(k: K, val: IncidentValues[K]) => setV((p) => ({ ...p, [k]: val }));
   const shortErr = touched && v.short_description.trim().length < 3 ? "Enter at least 3 characters" : undefined;
+  const errorRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!shortErr || !errorRef.current) return;
+    errorRef.current.animate([{ transform: "translateX(0)" }, { transform: "translateX(-4px)" }, { transform: "translateX(4px)" }, { transform: "translateX(0)" }], { duration: 260, easing: "ease-out" });
+  }, [shortErr]);
 
   function submit(e: FormEvent) { e.preventDefault(); setTouched(true); if (v.short_description.trim().length >= 3) onSubmit(v); }
 
   return (
     <form onSubmit={submit} className="space-y-4">
-      <Field label="Short description" required maxLength={200} value={v.short_description} error={shortErr} onChange={(e) => set("short_description", e.target.value)} placeholder="e.g. Washing machine is leaking" autoFocus />
+      <div ref={errorRef}><Field label="Short description" required maxLength={200} value={v.short_description} error={shortErr} onChange={(e) => set("short_description", e.target.value)} placeholder="e.g. Washing machine is leaking" autoFocus /></div>
       <TextArea label="Details" value={v.description} onChange={(e) => set("description", e.target.value)} placeholder="What happened, when, anything you tried" />
       <div className="grid gap-4 sm:grid-cols-2">
         <SelectField label="Category" value={v.category_id} onChange={(e) => { set("category_id", e.target.value); set("subcategory_id", ""); }}>
@@ -58,7 +63,7 @@ export default function IncidentForm({ initial, submitLabel, busy, error, onSubm
         <SelectField label="Related asset" value={v.asset_id} onChange={(e) => set("asset_id", e.target.value)}><option value="">None</option>{assets.map((a) => <option key={a.id} value={a.id}>{a.number} {a.name}</option>)}</SelectField>
         <Field label="Due date" type="datetime-local" value={v.due_date} onChange={(e) => set("due_date", e.target.value)} />
       </div>
-      {error && <ErrorNote message={error} />}
+      {error && <div className="transition-opacity duration-200"><ErrorNote message={error} /></div>}
       <div className="flex gap-2 pt-1"><Button type="submit" variant="primary" busy={busy}>{submitLabel}</Button><Button type="button" variant="ghost" onClick={onCancel}>Cancel</Button></div>
     </form>
   );

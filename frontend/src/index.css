@@ -512,6 +512,70 @@ main .grid.place-items-center.px-6.py-14 {
 @media (prefers-reduced-motion: reduce) {
   .theme-warp { animation-duration: 1ms; opacity: 0; }
 }
+
+/* Composable interaction primitives from components/ui.tsx. */
+.lifeops-tilt-card {
+  --tilt-x: 0deg; --tilt-y: 0deg;
+  transform: perspective(900px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+  transition: transform var(--motion-base) var(--ease-standard);
+  transform-style: preserve-3d;
+}
+.lifeops-number-pop { display: inline-block; animation: lifeops-pop var(--motion-slow) var(--ease-standard); }
+.lifeops-text-swap, .lifeops-icon-swap { display: inline-grid; vertical-align: middle; overflow: hidden; }
+.lifeops-text-swap > *, .lifeops-icon-swap > * { grid-area: 1 / 1; transition: transform var(--motion-base) var(--ease-standard), opacity var(--motion-base) var(--ease-standard); }
+.lifeops-text-swap > :last-child, .lifeops-icon-swap > :last-child { opacity: 0; transform: translateY(100%); }
+.lifeops-text-swap.is-active > :first-child, .lifeops-icon-swap.is-active > :first-child { opacity: 0; transform: translateY(-100%); }
+.lifeops-text-swap.is-active > :last-child, .lifeops-icon-swap.is-active > :last-child { opacity: 1; transform: translateY(0); }
+.lifeops-confetti { position: absolute; inset: 50%; pointer-events: none; }
+.lifeops-confetti i { --angle: calc(var(--confetti-i) * 30deg); position: absolute; width: 5px; height: 9px; border-radius: 2px; background: var(--accent); opacity: 0; }
+.lifeops-confetti.is-active i { animation: lifeops-confetti .65s var(--ease-standard) both; animation-delay: calc(var(--confetti-i) * 12ms); }
+.lifeops-gooey-plus { position: relative; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border: 1px solid var(--line); border-radius: 50%; color: var(--accent-fg); background: var(--accent); transition: transform var(--motion-base) var(--ease-standard), border-radius var(--motion-base) var(--ease-standard); }
+.lifeops-gooey-plus:hover { transform: scale(1.08); border-radius: 35%; }
+.lifeops-success-check { display: inline-grid; place-items: center; border-radius: 50%; color: var(--success); background: var(--success-soft); }
+.lifeops-success-check svg { width: 70%; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.lifeops-success-check path { stroke-dasharray: 24; stroke-dashoffset: 24; }
+.lifeops-success-check.is-complete path { animation: lifeops-check .45s var(--ease-standard) forwards; }
+.lifeops-avatar-group { display: flex; align-items: center; padding-left: 8px; }
+.lifeops-avatar-group > span { margin-left: -8px; border: 2px solid var(--surface); border-radius: 50%; transition: transform var(--motion-fast) var(--ease-standard); }
+.lifeops-avatar-group > span:hover { transform: translateY(-4px) scale(1.12); z-index: 10 !important; }
+.lifeops-avatar-more { min-width: 32px; height: 32px; display: grid; place-items: center; background: var(--surface-2); color: var(--muted); font-size: .72rem; }
+.lifeops-card-stack { position: relative; }
+.lifeops-card-stack > * { position: relative; z-index: calc(10 - var(--stack-i)); transition: transform var(--motion-base) var(--ease-standard); }
+.lifeops-card-stack > * + * { margin-top: -1.2rem; transform: translateY(calc(var(--stack-i) * -3px)) scale(calc(1 - var(--stack-i) * .025)); }
+.lifeops-card-stack:hover > * + * { transform: translateY(calc(var(--stack-i) * 2px)) scale(1); }
+.lifeops-error-shake.is-shaking { animation: lifeops-shake .38s ease-in-out; }
+.lifeops-input-clear { position: relative; display: block; }
+.lifeops-input-clear input { width: 100%; padding-right: 2.2rem; }
+.lifeops-input-clear button { position: absolute; right: .45rem; top: 50%; display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border: 0; border-radius: 50%; color: var(--muted); background: transparent; transform: translateY(-50%); }
+.lifeops-input-clear button:hover { color: var(--ink, var(--text)); background: var(--surface-2); }
+.lifeops-input-clear svg { width: .85rem; }
+.lifeops-skeleton { position: relative; overflow: hidden; background: var(--surface-2); }
+.lifeops-skeleton--text { height: 1em; border-radius: var(--radius-sm); }
+.lifeops-skeleton--circular { border-radius: 50%; aspect-ratio: 1; }
+.lifeops-skeleton--rectangular { border-radius: var(--radius-md); }
+.lifeops-skeleton.is-shimmering::after, .lifeops-organic-shimmer::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 25%, color-mix(in srgb, var(--text) 12%, transparent) 50%, transparent 75%); transform: translateX(-100%); animation: lifeops-shimmer 1.45s infinite; }
+.lifeops-skeleton.is-revealing { animation: lifeops-reveal .45s var(--ease-standard) both; }
+.lifeops-shimmer-text { color: transparent; background: linear-gradient(100deg, var(--muted), var(--text), var(--muted)); background-size: 200% auto; background-clip: text; -webkit-background-clip: text; animation: lifeops-shimmer 2.2s linear infinite; }
+.lifeops-organic-shimmer { position: relative; display: inline-block; overflow: hidden; border-radius: 40% 60% 55% 45%; }
+.lifeops-like-button, .lifeops-learn-more { display: inline-flex; align-items: center; gap: .45rem; border: 0; color: var(--muted); background: transparent; transition: color var(--motion-fast) ease, transform var(--motion-fast) ease; }
+.lifeops-like-button:hover, .lifeops-like-button.is-liked { color: var(--danger); }
+.lifeops-like-button.is-liked span { animation: lifeops-pop var(--motion-base) var(--ease-standard); }
+.lifeops-learn-more:hover { color: var(--accent); transform: translateX(3px); }
+.lifeops-learn-more span { transition: transform var(--motion-fast) ease; }
+.lifeops-learn-more:hover span { transform: translate(2px, -2px); }
+.lifeops-checkbox-check { display: inline-flex; align-items: center; gap: .5rem; cursor: pointer; }
+.lifeops-checkbox-check input { position: absolute; opacity: 0; }
+.lifeops-checkbox-check > span { display: grid; place-items: center; width: 1.1rem; height: 1.1rem; border: 1px solid var(--line); border-radius: 4px; color: var(--accent-fg); transition: background var(--motion-fast) ease, border-color var(--motion-fast) ease; }
+.lifeops-checkbox-check input:checked + span { border-color: var(--accent); background: var(--accent); }
+.lifeops-checkbox-check svg { width: .8rem; fill: none; stroke: currentColor; stroke-width: 2.5; opacity: 0; transform: scale(.5); transition: opacity var(--motion-fast) ease, transform var(--motion-fast) ease; }
+.lifeops-checkbox-check input:checked + span svg { opacity: 1; transform: scale(1); }
+@keyframes lifeops-pop { 0% { opacity: 0; transform: scale(.65); } 70% { transform: scale(1.12); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes lifeops-confetti { 0% { opacity: 1; transform: rotate(var(--angle)) translateY(0); } 100% { opacity: 0; transform: rotate(var(--angle)) translateY(-48px) translateX(calc((var(--confetti-i) - 6) * 7px)); } }
+@keyframes lifeops-check { to { stroke-dashoffset: 0; } }
+@keyframes lifeops-shake { 20% { transform: translateX(-5px); } 40% { transform: translateX(5px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(3px); } }
+@keyframes lifeops-shimmer { to { transform: translateX(100%); background-position: 200% center; } }
+@keyframes lifeops-reveal { from { opacity: 0; clip-path: inset(0 0 100%); } to { opacity: 1; clip-path: inset(0); } }
+.lifeops-menu { will-change: opacity, transform; }
 .lifeops-menu-enter { animation: lifeops-menu-enter 150ms var(--ease-standard) both; }
 @keyframes lifeops-menu-enter {
   from { opacity: 0; transform: translateY(-4px) scale(.97); }
@@ -521,6 +585,63 @@ main .grid.place-items-center.px-6.py-14 {
 @keyframes lifeops-menu-enter-above {
   from { opacity: 0; transform: translateY(4px) scale(.97); }
   to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.lifeops-menu-exit { animation: lifeops-menu-exit 140ms var(--ease-standard) both; pointer-events: none; }
+@keyframes lifeops-menu-exit {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(-3px) scale(.97); }
+}
+.lifeops-menu-exit.lifeops-menu-enter-above { animation-name: lifeops-menu-exit-above; }
+@keyframes lifeops-menu-exit-above {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(3px) scale(.97); }
+}
+.lifeops-quick-trigger {
+  position: relative;
+  overflow: hidden;
+  transition: transform var(--motion-base) var(--ease-standard),
+              box-shadow var(--motion-base) var(--ease-standard);
+}
+.lifeops-quick-trigger::before {
+  position: absolute;
+  inset: -70%;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--accent) 42%, transparent);
+  content: "";
+  opacity: 0;
+  transform: scale(.2);
+  transition: opacity var(--motion-base) var(--ease-standard),
+              transform 260ms var(--ease-standard);
+}
+.lifeops-quick-trigger:hover::before,
+.lifeops-quick-trigger.is-open::before { opacity: 1; transform: scale(1); }
+.lifeops-quick-trigger.is-open {
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 16%, transparent);
+}
+.lifeops-quick-trigger svg {
+  position: relative;
+  z-index: 1;
+  transition: transform var(--motion-base) var(--ease-standard);
+}
+.lifeops-quick-trigger.is-open svg { transform: rotate(45deg); }
+.lifeops-quick-menu {
+  overflow: visible;
+  animation-duration: 180ms;
+}
+.lifeops-quick-item {
+  opacity: 0;
+  transform: translateY(-5px) scale(.98);
+  animation: lifeops-quick-reveal 180ms var(--ease-standard) var(--quick-delay) both;
+}
+@keyframes lifeops-quick-reveal {
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.lifeops-notification-menu > div > div:last-child > button {
+  animation: lifeops-notification-reveal 180ms var(--ease-standard) both;
+}
+@keyframes lifeops-notification-reveal {
+  from { opacity: 0; transform: translateX(6px); }
+  to { opacity: 1; transform: translateX(0); }
 }
 button, a, input, select, textarea { transition-timing-function: var(--ease-standard); }
 main input:focus, main select:focus, main textarea:focus { border-color: var(--focus) !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 17%, transparent); }

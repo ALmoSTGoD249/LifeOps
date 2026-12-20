@@ -1,9 +1,10 @@
 ﻿import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
 import { Activity, AlertTriangle, ArrowRight, ArrowUpRight, CheckSquare, ClipboardList, Clock3, Plus, Users, Wrench } from "lucide-react";
 import { api, type User } from "../lib/api";
 import { useAuth } from "../lib/auth";
-import { Avatar, Card, EmptyState, ErrorNote } from "../components/ui";
+import { Avatar, Card, EmptyState, ErrorNote, Skeleton } from "../components/ui";
 import { fmt } from "../lib/incidents";
 
 type Summary = { open_incidents: number; my_incidents: number; active_tasks: number; my_tasks: number; overdue_tasks: number; pending_requests: number; approvals_waiting: number; confirmations_waiting: number; maintenance_due: number; maintenance_overdue: number };
@@ -13,10 +14,6 @@ function label(a: ActivityRow) {
   const who = a.user_name || "System";
   const rec = a.record_number ? `${a.record_type} ${a.record_number}` : a.record_type;
   return `${who} ${a.action.replace(/_/g, " ")}${a.record_number ? ` ${rec}` : ""}`.replace(/\s+/g, " ").trim();
-}
-
-function Skeleton({ className }: { className: string }) {
-  return <span aria-hidden="true" className={`block animate-pulse rounded bg-surface2 ${className}`} />;
 }
 
 function ActivityLoading() {
@@ -53,12 +50,19 @@ function MembersLoading() {
 
 export default function Overview() {
   const { user } = useAuth();
+  const [liveLabel, setLiveLabel] = useState("Live household status");
   const summary = useQuery({ queryKey: ["dashboard-summary"], queryFn: () => api<Summary>("/dashboard/summary"), refetchInterval: 30000 });
   const members = useQuery({ queryKey: ["users"], queryFn: () => api<User[]>("/users") });
   const activity = useQuery({ queryKey: ["activity", "overview"], queryFn: () => api<{ items: ActivityRow[] }>("/activity?limit=8") });
   const h = new Date().getHours();
   const greet = h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
   const date = new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setLiveLabel((current) => current === "Live household status" ? "Updated just now" : "Live household status");
+    }, 4500);
+    return () => window.clearInterval(timer);
+  }, []);
   const shortcuts = [
     { label: "Report an incident", detail: "Something needs attention", to: "/incidents?new=1", icon: AlertTriangle },
     { label: "Create a task", detail: "Add something to the to-do list", to: "/tasks?new=1", icon: CheckSquare },
@@ -74,7 +78,7 @@ export default function Overview() {
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-accent">Operations overview</p>
           <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-[2rem]">{greet}, {user?.full_name.split(" ")[0]}</h1>
-          <p className="mt-2 text-sm text-muted">{date} <span className="mx-1.5 text-line">/</span> Live household status</p>
+          <p className="mt-2 text-sm text-muted">{date} <span className="mx-1.5 text-line">/</span> <span key={liveLabel} className="motion-safe:animate-[lifeops-fade-in_320ms_var(--ease-standard)_both]">{liveLabel}</span></p>
         </div>
         <Link to="/tasks?new=1" className="inline-flex h-10 items-center gap-2 rounded-lg bg-accent px-3.5 text-sm font-semibold text-accentfg shadow-sm transition hover:brightness-105"><Plus className="size-4" /> Create task</Link>
         </div>
@@ -83,7 +87,7 @@ export default function Overview() {
       <section aria-labelledby="needs-attention">
         <div className="mb-3 flex items-end justify-between gap-3">
           <div><p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-danger">01 / Priority queue</p><h2 id="needs-attention" className="mt-1 text-xl font-semibold tracking-tight">Needs attention</h2><p className="mt-1 text-sm text-muted">Items requiring review or intervention.</p></div>
-          <span className="hidden items-center gap-1.5 text-[11px] text-muted sm:inline-flex"><span className="size-1.5 rounded-full bg-[var(--success)]" /> Live data</span>
+           <span className="hidden items-center gap-1.5 text-[11px] text-muted sm:inline-flex"><span className="size-1.5 rounded-full bg-[var(--success)]" /> <span key={liveLabel} className="motion-safe:animate-[lifeops-fade-in_320ms_var(--ease-standard)_both]">{liveLabel === "Live household status" ? "Live data" : "Updated just now"}</span></span>
         </div>
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {[
@@ -92,9 +96,9 @@ export default function Overview() {
             { key: "maintenance_overdue" as const, label: "Overdue maintenance", detail: "Requires scheduling", icon: Wrench, to: "/maintenance", tone: "text-[var(--warning)]" },
             { key: "approvals_waiting" as const, label: "Approvals waiting", detail: "Pending your decision", icon: ClipboardList, to: "/my-work", tone: "text-[var(--info)]" },
           ].map((item) => (
-            <Link key={item.key} to={item.to} className="velocity-tilt group rounded-xl border border-line bg-surface p-4 transition hover:-translate-y-0.5 hover:border-accent/40 hover:bg-surface2/70">
-              <div className="flex items-center justify-between"><span className={`grid size-8 place-items-center rounded-lg bg-surface2 ${item.tone}`}><item.icon className="size-4" /></span><ArrowUpRight className="size-4 text-muted/60 group-hover:text-accent" /></div>
-              {summary.isLoading ? <Skeleton className="mt-4 h-7 w-12" /> : <p className={`mt-4 font-mono text-[1.7rem] font-semibold leading-none tracking-tight tabular-nums ${item.key === "open_incidents" ? "text-danger" : ""}`}>{value(item.key)}</p>}
+             <Link key={item.key} to={item.to} className={`velocity-tilt group rounded-xl border bg-surface p-4 transition hover:-translate-y-0.5 hover:border-accent/40 hover:bg-surface2/70 ${summary.data?.[item.key] === 0 ? "border-[var(--success)]/35" : "border-line"}`}>
+               <div className="flex items-center justify-between"><span className={`grid size-8 place-items-center rounded-lg bg-surface2 ${item.tone}`}><item.icon className="size-4" /></span><ArrowUpRight className="size-4 text-muted/60 group-hover:text-accent" /></div>
+               {summary.isLoading ? <Skeleton className="mt-4 h-7 w-12" /> : <p key={`${item.key}-${value(item.key)}`} className={`mt-4 font-mono text-[1.7rem] font-semibold leading-none tracking-tight tabular-nums motion-safe:animate-[lifeops-fade-in_420ms_var(--ease-standard)_both] ${item.key === "open_incidents" && value(item.key) !== 0 ? "text-danger" : value(item.key) === 0 ? "text-[var(--success)]" : ""}`}>{value(item.key)}</p>}
               <p className="mt-2 text-sm font-medium">{item.label}</p><p className="mt-0.5 text-xs text-muted">{item.detail}</p>
             </Link>
           ))}
@@ -110,7 +114,7 @@ export default function Overview() {
                 { key: "active_tasks" as const, label: "Active tasks", detail: "Currently in progress", icon: CheckSquare, to: "/tasks?scope=all", tone: "text-accent" },
                 { key: "my_tasks" as const, label: "My active tasks", detail: "Assigned to you", icon: CheckSquare, to: "/my-work", tone: "text-accent" },
                 { key: "pending_requests" as const, label: "Pending requests", detail: "Awaiting progress", icon: ClipboardList, to: "/requests?tab=all", tone: "text-[var(--info)]" },
-              ].map((item) => <Link key={item.key} to={item.to} className="velocity-tilt group flex items-center gap-3 rounded-xl border border-line bg-surface p-4 transition hover:border-accent/40"><span className={`grid size-9 place-items-center rounded-lg bg-surface2 ${item.tone}`}><item.icon className="size-[17px]" /></span><span className="min-w-0 flex-1">{summary.isLoading ? <Skeleton className="mb-1 h-6 w-10" /> : <span className="block font-mono text-xl font-semibold tabular-nums">{value(item.key)}</span>}<span className="block text-sm font-medium">{item.label}</span><span className="mt-0.5 block text-xs text-muted">{item.detail}</span></span><ArrowUpRight className="size-4 text-muted/60 group-hover:text-accent" /></Link>)}
+             ].map((item) => <Link key={item.key} to={item.to} className="velocity-tilt group flex items-center gap-3 rounded-xl border border-line bg-surface p-4 transition hover:border-accent/40"><span className={`grid size-9 place-items-center rounded-lg bg-surface2 ${item.tone}`}><item.icon className="size-[17px]" /></span><span className="min-w-0 flex-1">{summary.isLoading ? <Skeleton className="mb-1 h-6 w-10" /> : <span key={`${item.key}-${value(item.key)}`} className={`block font-mono text-xl font-semibold tabular-nums motion-safe:animate-[lifeops-fade-in_420ms_var(--ease-standard)_both] ${value(item.key) === 0 ? "text-[var(--success)]" : ""}`}>{value(item.key)}</span>}<span className="block text-sm font-medium">{item.label}</span><span className="mt-0.5 block text-xs text-muted">{item.detail}</span></span><ArrowUpRight className="size-4 text-muted/60 group-hover:text-accent" /></Link>)}
             </div>
           </section>
 
@@ -118,7 +122,7 @@ export default function Overview() {
           <Card title="Recent changes" action={<Link to="/activity" className="inline-flex items-center gap-1 text-xs font-medium text-muted transition hover:text-accent">View activity <ArrowRight className="size-3.5" /></Link>}>
             {activity.isLoading ? <ActivityLoading /> : activity.isError ? <ErrorNote message={(activity.error as Error).message} /> : (activity.data?.items.length ? (
               <ul className="divide-y divide-line">{activity.data.items.map((a) => (
-                <li key={a.id} className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0">
+                 <li key={a.id} className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0 motion-safe:animate-[lifeops-fade-in_420ms_var(--ease-standard)_both]" style={{ animationDelay: `${Math.min(240, activity.data.items.indexOf(a) * 45)}ms` }}>
                   <div className="min-w-0">{a.url ? <Link to={a.url} className="block truncate text-sm hover:text-accent">{label(a)}</Link> : <p className="truncate text-sm">{label(a)}</p>}<p className="mt-0.5 text-xs text-muted">{a.record_type}{a.record_number ? ` · ${a.record_number}` : ""}</p></div>
                   <span className="shrink-0 text-xs text-muted">{fmt(a.created_at)}</span>
                 </li>

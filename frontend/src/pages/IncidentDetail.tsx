@@ -1,7 +1,7 @@
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Download, Link2, Paperclip, Pencil } from "lucide-react";
+import { ArrowLeft, Check, Download, Link2, Paperclip, Pencil } from "lucide-react";
 import { api, apiUpload, ApiError, API_BASE } from "../lib/api";
 import { CODE_LABEL, LEVEL_LABEL, PriorityBadge, STATE_LABEL, StateBadge, fmt, isOverdue, useMembers, useMeta, type Attach, type Incident, type TimelineItem } from "../lib/incidents";
 import { Avatar, Button, Card, EmptyState, ErrorNote, Modal, Spinner, SelectField, TextArea, Select } from "../components/ui";
@@ -64,7 +64,9 @@ export default function IncidentDetail() {
   const [rc, setRc] = useState({ code: "fixed", notes: "" });
   const [reason, setReason] = useState("");
   const [uploadErr, setUploadErr] = useState("");
+  const [success, setSuccess] = useState("");
   const file = useRef<HTMLInputElement>(null);
+  const notice = useRef<HTMLDivElement>(null);
 
   const inc = useQuery({ queryKey: ["incident", number], queryFn: () => api<Incident>(`/incidents/${number}`) });
   const tl = useQuery({ queryKey: ["incident", number, "activity"], queryFn: () => api<TimelineItem[]>(`/incidents/${number}/activity`) });
@@ -72,16 +74,21 @@ export default function IncidentDetail() {
   const related = useQuery({ queryKey: ["tasks", "incident", number], queryFn: () => api<{ items: Task[] }>(`/tasks?incident=${number}&page_size=50`) });
   const refresh = () => { qc.invalidateQueries({ queryKey: ["incident", number] }); qc.invalidateQueries({ queryKey: ["incidents"] }); };
 
-  const patch = useMutation({ mutationFn: (b: object) => api<Incident>(`/incidents/${number}`, { method: "PATCH", body: b }), onSuccess: () => { setModal(null); refresh(); } });
+  const patch = useMutation({ mutationFn: (b: object) => api<Incident>(`/incidents/${number}`, { method: "PATCH", body: b }), onSuccess: () => { setModal(null); setSuccess("Saved"); refresh(); } });
   const move = useMutation({
     mutationFn: (b: object) => api<Incident>(`/incidents/${number}/transition`, { method: "POST", body: b }),
-    onSuccess: () => { setModal(null); setReason(""); setRc({ code: "fixed", notes: "" }); refresh(); },
-  });
-  const comment = useMutation({ mutationFn: () => api(`/incidents/${number}/comments`, { method: "POST", body: { kind, body } }), onSuccess: () => { setBody(""); refresh(); } });
+     onSuccess: () => { setModal(null); setReason(""); setRc({ code: "fixed", notes: "" }); setSuccess("Updated"); refresh(); },
+   });
+  const comment = useMutation({ mutationFn: () => api(`/incidents/${number}/comments`, { method: "POST", body: { kind, body } }), onSuccess: () => { setBody(""); setSuccess("Posted"); refresh(); } });
   const upload = useMutation({
     mutationFn: (f: File) => apiUpload(`/incidents/${number}/attachments`, f),
     onSuccess: () => { setUploadErr(""); refresh(); }, onError: (e) => setUploadErr(e instanceof Error ? e.message : "Upload failed"),
   });
+  useEffect(() => {
+    const error = patch.error ?? move.error ?? comment.error;
+    if (!error || !notice.current) return;
+    notice.current.animate([{ transform: "translateX(0)" }, { transform: "translateX(-4px)" }, { transform: "translateX(4px)" }, { transform: "translateX(0)" }], { duration: 260, easing: "ease-out" });
+  }, [patch.error, move.error, comment.error]);
 
   if (inc.isLoading) return <div className="h-64"><Spinner /></div>;
   if (inc.isError) {
@@ -112,7 +119,8 @@ export default function IncidentDetail() {
           {next.map((to) => <Button key={to} variant={to === "resolved" || to === "closed" ? "primary" : "subtle"} busy={move.isPending} onClick={() => act(to)}>{actionLabel(i.state, to)}</Button>)}
         </div>
       </div>
-      {move.isError && !modal && <div className="mb-4"><ErrorNote message={(move.error as Error).message} /></div>}
+       {move.isError && !modal && <div ref={notice} className="mb-4"><ErrorNote message={(move.error as Error).message} /></div>}
+       {success && <div className="mb-4 flex items-center gap-2 rounded-lg border border-[var(--success)]/35 bg-[var(--success)]/10 px-3 py-2 text-sm text-[var(--success)] transition-all duration-200"><Check className="size-4" /><span className="transition-opacity duration-200">{success}</span></div>}
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">

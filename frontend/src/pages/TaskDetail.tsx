@@ -1,7 +1,7 @@
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Download, Link2, Paperclip, Pencil, Repeat, Trash2, X } from "lucide-react";
+import { ArrowLeft, Check, Download, Link2, Paperclip, Pencil, Repeat, Trash2, X } from "lucide-react";
 import { api, apiUpload, ApiError, API_BASE } from "../lib/api";
 import { PriorityBadge, fmt, useMembers, type Attach, type TimelineItem } from "../lib/incidents";
 import { TSTATE_LABEL, TaskStateBadge, isTaskOverdue, type TaskDetail } from "../lib/tasks";
@@ -43,24 +43,30 @@ export default function TaskDetailPage() {
   const [item, setItem] = useState("");
   const [dep, setDep] = useState("");
   const [msg, setMsg] = useState("");
+  const [success, setSuccess] = useState("");
   const [uploadErr, setUploadErr] = useState("");
   const file = useRef<HTMLInputElement>(null);
+  const notice = useRef<HTMLDivElement>(null);
   const base = ["task", number];
 
   const task = useQuery({ queryKey: base, queryFn: () => api<TaskDetail>(`/tasks/${number}`) });
   const tl = useQuery({ queryKey: [...base, "activity"], queryFn: () => api<TimelineItem[]>(`/tasks/${number}/activity`) });
   const att = useQuery({ queryKey: [...base, "attachments"], queryFn: () => api<Attach[]>(`/tasks/${number}/attachments`) });
   const refresh = () => { qc.invalidateQueries({ queryKey: base }); qc.invalidateQueries({ queryKey: ["tasks"] }); };
-  const fail = (e: unknown) => setMsg(e instanceof Error ? e.message : "Something went wrong");
-  const ok = () => { setMsg(""); refresh(); };
+  const fail = (e: unknown) => { setSuccess(""); setMsg(e instanceof Error ? e.message : "Something went wrong"); };
+  const ok = (label = "Saved") => { setMsg(""); setSuccess(label); refresh(); };
+  useEffect(() => {
+    if (!msg || !notice.current) return;
+    notice.current.animate([{ transform: "translateX(0)" }, { transform: "translateX(-4px)" }, { transform: "translateX(4px)" }, { transform: "translateX(0)" }], { duration: 260, easing: "ease-out" });
+  }, [msg]);
 
   const patch = useMutation({ mutationFn: (b: object) => api(`/tasks/${number}`, { method: "PATCH", body: b }), onSuccess: () => { setEdit(false); ok(); }, onError: fail });
   const move = useMutation({
     mutationFn: (v: { to: string; blocked_reason?: string }) => api<{ follow_up: string | null }>(`/tasks/${number}/transition`, { method: "POST", body: v }),
-    onSuccess: (r) => { ok(); if (r.follow_up) setMsg(`Next occurrence created: ${r.follow_up}`); }, onError: fail,
-  });
-  const comment = useMutation({ mutationFn: () => api(`/tasks/${number}/comments`, { method: "POST", body: { body } }), onSuccess: () => { setBody(""); ok(); }, onError: fail });
-  const addItem = useMutation({ mutationFn: () => api(`/tasks/${number}/checklist`, { method: "POST", body: { text: item } }), onSuccess: () => { setItem(""); ok(); }, onError: fail });
+     onSuccess: (r) => { ok(r.follow_up ? `Next occurrence created: ${r.follow_up}` : "Updated"); }, onError: fail,
+   });
+  const comment = useMutation({ mutationFn: () => api(`/tasks/${number}/comments`, { method: "POST", body: { body } }), onSuccess: () => { setBody(""); ok("Posted"); }, onError: fail });
+  const addItem = useMutation({ mutationFn: () => api(`/tasks/${number}/checklist`, { method: "POST", body: { text: item } }), onSuccess: () => { setItem(""); ok("Added"); }, onError: fail });
   const toggle = useMutation({ mutationFn: (v: { id: string; done: boolean }) => api(`/tasks/${number}/checklist/${v.id}`, { method: "PATCH", body: { done: v.done } }), onSuccess: ok, onError: fail });
   const delItem = useMutation({ mutationFn: (id: string) => api(`/tasks/${number}/checklist/${id}`, { method: "DELETE" }), onSuccess: ok, onError: fail });
   const addDep = useMutation({ mutationFn: () => api(`/tasks/${number}/dependencies`, { method: "POST", body: { depends_on: dep.trim() } }), onSuccess: () => { setDep(""); ok(); }, onError: fail });
@@ -95,7 +101,8 @@ export default function TaskDetailPage() {
         </div>
         <div className="flex flex-wrap gap-2">{!done && <Button onClick={() => setEdit(true)}><Pencil className="size-4" />Edit</Button>}{actions.map(([to, label, primary]) => <Button key={to} variant={primary ? "primary" : "subtle"} busy={move.isPending} onClick={() => go(to)}>{label}</Button>)}</div>
       </div>
-      {msg && <div className="mb-4"><ErrorNote message={msg} /></div>}
+      {msg && <div ref={notice} className="mb-4"><ErrorNote message={msg} /></div>}
+      {success && <div className="mb-4 flex items-center gap-2 rounded-lg border border-[var(--success)]/35 bg-[var(--success)]/10 px-3 py-2 text-sm text-[var(--success)] transition-all duration-200"><Check className="size-4" /><span className="transition-opacity duration-200">{success}</span></div>}
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
@@ -104,7 +111,7 @@ export default function TaskDetailPage() {
             {t.checklist_total > 0 && <div className="mb-4 h-1.5 overflow-hidden rounded-full bg-surface2"><div className="h-full bg-accent transition-all" style={{ width: `${pct}%` }} /></div>}
             <ul className="space-y-1">{t.checklist.map((c) => (
               <li key={c.id} className="group flex items-center gap-3 rounded-lg px-1 py-1.5 hover:bg-surface2/50">
-                <input type="checkbox" checked={c.done} disabled={done} onChange={(e) => toggle.mutate({ id: c.id, done: e.target.checked })} aria-label={c.text} />
+                 <input className="toggle-squash" type="checkbox" checked={c.done} disabled={done} onChange={(e) => toggle.mutate({ id: c.id, done: e.target.checked })} aria-label={c.text} />
                 <span className={`flex-1 text-sm ${c.done ? "text-muted line-through" : ""}`}>{c.text}</span>
                 {!done && <button aria-label={`Remove ${c.text}`} onClick={() => delItem.mutate(c.id)} className="text-muted opacity-0 hover:text-danger group-hover:opacity-100 focus:opacity-100"><Trash2 className="size-4" /></button>}
               </li>))}</ul>

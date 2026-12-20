@@ -1,4 +1,4 @@
-﻿import type { ButtonHTMLAttributes, CSSProperties, InputHTMLAttributes, ReactNode, SelectHTMLAttributes } from "react";
+﻿import type { ButtonHTMLAttributes, CSSProperties, InputHTMLAttributes, ReactNode, SelectHTMLAttributes, HTMLAttributes, ChangeEvent } from "react";
 import { useEffect, useRef, useState } from "react";
 import type { TextareaHTMLAttributes } from "react";
 import { Loader2, X, type LucideIcon } from "lucide-react";
@@ -151,14 +151,97 @@ type SkeletonProps = {
   className?: string;
   width?: number | string;
   height?: number | string;
+  shimmer?: boolean;
+  reveal?: boolean;
 };
 
-export function Skeleton({ variant = "text", className, width, height }: SkeletonProps) {
+export function Skeleton({ variant = "text", className, width, height, shimmer = true, reveal = false }: SkeletonProps) {
   const style = {
     ...(width !== undefined ? { width } : {}),
     ...(height !== undefined ? { height } : {}),
   };
-  return <span aria-hidden="true" style={style} className={cx("lifeops-skeleton block", `lifeops-skeleton--${variant}`, className)} />;
+  return <span aria-hidden="true" style={style} className={cx("lifeops-skeleton block", `lifeops-skeleton--${variant}`, shimmer && "is-shimmering", reveal && "is-revealing", className)} />;
+}
+
+/** Small motion primitives. They are intentionally content-agnostic so they can be
+ * composed in dense screens without bringing another animation dependency. */
+export function TiltCard({ children, className, intensity = 8, ...p }: HTMLAttributes<HTMLDivElement> & { intensity?: number }) {
+  return <div {...p} className={cx("lifeops-tilt-card", className)}
+    onPointerMove={(e) => {
+      const r = e.currentTarget.getBoundingClientRect();
+      e.currentTarget.style.setProperty("--tilt-x", `${((e.clientY - r.top) / r.height - .5) * -intensity}deg`);
+      e.currentTarget.style.setProperty("--tilt-y", `${((e.clientX - r.left) / r.width - .5) * intensity}deg`);
+      p.onPointerMove?.(e);
+    }}
+    onPointerLeave={(e) => {
+      e.currentTarget.style.removeProperty("--tilt-x");
+      e.currentTarget.style.removeProperty("--tilt-y");
+      p.onPointerLeave?.(e);
+    }}>{children}</div>;
+}
+
+export function NumberPopIn({ value, className }: { value: ReactNode; className?: string }) {
+  return <span key={String(value)} className={cx("lifeops-number-pop", className)}>{value}</span>;
+}
+
+export function TextSwap({ children, alternate, active = false, className }: { children: ReactNode; alternate: ReactNode; active?: boolean; className?: string }) {
+  return <span className={cx("lifeops-text-swap", active && "is-active", className)}><span>{children}</span><span aria-hidden={!active}>{alternate}</span></span>;
+}
+
+export function ConfettiBurst({ active = false, count = 12, className }: { active?: boolean; count?: number; className?: string }) {
+  return <span aria-hidden="true" className={cx("lifeops-confetti", active && "is-active", className)}>{Array.from({ length: count }, (_, i) => <i key={i} style={{ "--confetti-i": i } as CSSProperties} />)}</span>;
+}
+
+export function GooeyPlus({ children = "+", className, ...p }: ButtonHTMLAttributes<HTMLButtonElement>) {
+  return <button {...p} type={p.type ?? "button"} className={cx("lifeops-gooey-plus", className)}><span>{children}</span></button>;
+}
+
+export function IconSwap({ icon, activeIcon, active = false, className }: { icon: ReactNode; activeIcon: ReactNode; active?: boolean; className?: string }) {
+  return <span className={cx("lifeops-icon-swap", active && "is-active", className)}><span>{icon}</span><span aria-hidden={!active}>{activeIcon}</span></span>;
+}
+
+export function SuccessCheck({ complete = true, size = 28, className }: { complete?: boolean; size?: number; className?: string }) {
+  return <span aria-label={complete ? "Success" : undefined} role={complete ? "img" : undefined} style={{ width: size, height: size }} className={cx("lifeops-success-check", complete && "is-complete", className)}><svg viewBox="0 0 24 24"><path d="m6 12.5 4 4L18.5 8" /></svg></span>;
+}
+
+export function AvatarGroupHover({ avatars, max = 5, className }: { avatars: { name: string; src?: string | null }[]; max?: number; className?: string }) {
+  const shown = avatars.slice(0, max);
+  return <div className={cx("lifeops-avatar-group", className)}>{shown.map((avatar, i) => <span key={`${avatar.name}-${i}`} style={{ zIndex: shown.length - i }}><Avatar {...avatar} size={32} /></span>)}{avatars.length > max && <span className="lifeops-avatar-more">+{avatars.length - max}</span>}</div>;
+}
+
+export function CardStack({ cards, className }: { cards: ReactNode[]; className?: string }) {
+  return <div className={cx("lifeops-card-stack", className)}>{cards.map((card, i) => <div key={i} style={{ "--stack-i": i } as CSSProperties}>{card}</div>)}</div>;
+}
+
+export function ErrorShake({ children, shake = false, className }: { children: ReactNode; shake?: boolean; className?: string }) {
+  return <div className={cx("lifeops-error-shake", shake && "is-shaking", className)}>{children}</div>;
+}
+
+type InputClearProps = Omit<InputHTMLAttributes<HTMLInputElement>, "value" | "onChange"> & { value: string; onChange: (event: ChangeEvent<HTMLInputElement>) => void; onClear?: () => void };
+export function InputClear({ value, onChange, onClear, className, ...p }: InputClearProps) {
+  return <span className="lifeops-input-clear"><input {...p} value={value} onChange={onChange} className={className} />{value && <button type="button" aria-label="Clear input" onClick={onClear ?? (() => onChange({ target: { value: "" } } as ChangeEvent<HTMLInputElement>))}><X /></button>}</span>;
+}
+
+export function ShimmerText({ children, className }: { children: ReactNode; className?: string }) {
+  return <span className={cx("lifeops-shimmer-text", className)}>{children}</span>;
+}
+
+export function OrganicShimmer({ children, className }: { children: ReactNode; className?: string }) {
+  return <span className={cx("lifeops-organic-shimmer", className)}>{children}</span>;
+}
+
+export function LikeButton({ liked: controlledLiked, onChange, className, children = "Like", ...p }: ButtonHTMLAttributes<HTMLButtonElement> & { liked?: boolean; onChange?: (liked: boolean) => void }) {
+  const [internalLiked, setInternalLiked] = useState(controlledLiked ?? false);
+  const liked = controlledLiked ?? internalLiked;
+  return <button {...p} type={p.type ?? "button"} aria-pressed={liked} onClick={(e) => { const next = !liked; if (controlledLiked === undefined) setInternalLiked(next); onChange?.(next); p.onClick?.(e); }} className={cx("lifeops-like-button", liked && "is-liked", className)}><span aria-hidden="true">♥</span>{children}</button>;
+}
+
+export function LearnMoreHover({ children = "Learn more", className, ...p }: ButtonHTMLAttributes<HTMLButtonElement>) {
+  return <button {...p} type={p.type ?? "button"} className={cx("lifeops-learn-more", className)}>{children}<span aria-hidden="true">↗</span></button>;
+}
+
+export function CheckboxCheck({ checked, onChange, className, label, ...p }: InputHTMLAttributes<HTMLInputElement> & { label?: ReactNode }) {
+  return <label className={cx("lifeops-checkbox-check", className)}><input {...p} type="checkbox" checked={checked} onChange={onChange} /><span aria-hidden="true"><svg viewBox="0 0 16 16"><path d="m3 8 3 3 7-7" /></svg></span>{label}</label>;
 }
 
 export function Field({ label, error, ...p }: InputHTMLAttributes<HTMLInputElement> & { label: string; error?: string }) {
