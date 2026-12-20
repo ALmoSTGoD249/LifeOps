@@ -178,7 +178,22 @@ export default function Layout() {
   const nav = useNavigate();
   const [palette, setPalette] = useState(false);
   const [more, setMore] = useState(false);
+  const [themeWarp, setThemeWarp] = useState<"dark" | "light" | null>(null);
+  const themeWarpTimer = useRef<number | null>(null);
   const collapsed = prefs.sidebar_collapsed;
+
+  const switchTheme = (value: "dark" | "light" | "system") => {
+    const resolved = value === "system"
+      ? (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark")
+      : value;
+    setThemeWarp(resolved);
+    if (themeWarpTimer.current) window.clearTimeout(themeWarpTimer.current);
+    themeWarpTimer.current = window.setTimeout(() => {
+      setThemeWarp(null);
+      themeWarpTimer.current = null;
+    }, 720);
+    update({ theme: value });
+  };
 
   useEffect(() => {
     const h = (e: KeyboardEvent) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); setPalette(true); } };
@@ -215,7 +230,7 @@ export default function Layout() {
             </Menu>
             <NotificationsMenu />
             <Menu trigger={(t) => <button onClick={t} aria-label="Theme" className={iconBtn}><ThemeIcon className="size-[18px]" /></button>}>
-              {(close) => themes.map(([v, l, I]) => <button key={v} className={cx(itemCls, prefs.theme === v && "text-accent")} onClick={() => { update({ theme: v }); close(); }}><I className="size-4" />{l}</button>)}
+              {(close) => themes.map(([v, l, I]) => <button key={v} className={cx(itemCls, prefs.theme === v && "text-accent")} onClick={() => { switchTheme(v); close(); }}><I className="size-4" />{l}</button>)}
             </Menu>
             <Menu trigger={(t) => <button onClick={t} aria-label="Account" className="ml-1 rounded-full"><Avatar name={user?.full_name ?? ""} src={user?.avatar_url} /></button>}>
               {(close) => (
@@ -248,6 +263,7 @@ export default function Layout() {
         </div>
       )}
       {palette && <Palette onClose={() => setPalette(false)} />}
+      {themeWarp && <div aria-hidden="true" className={cx("theme-warp", themeWarp === "light" ? "theme-warp--light" : "theme-warp--dark")} />}
     </div>
   );
 }

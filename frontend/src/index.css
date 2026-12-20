@@ -501,6 +501,17 @@ main .grid.place-items-center.px-6.py-14 {
 /* Shared polish: one hue for depth, one fade for overlays, and reliable keyboard focus. */
 .lifeops-overlay { background: var(--overlay); backdrop-filter: blur(10px); animation: lifeops-fade-in var(--motion-base) var(--ease-standard) both; }
 @keyframes lifeops-fade-in { from { opacity: 0; } to { opacity: 1; } }
+.theme-warp { position: fixed; z-index: 100; inset: -18%; pointer-events: none; border-radius: 47% 53% 58% 42% / 54% 44% 56% 46%; transform: scale(.04) rotate(-8deg); opacity: .98; animation: lifeops-theme-warp 720ms cubic-bezier(.18, .82, .24, 1) both; }
+.theme-warp--dark { background: #17191C; box-shadow: 0 0 120px rgba(181, 232, 83, .22); }
+.theme-warp--light { background: #f3f0e7; box-shadow: 0 0 120px rgba(113, 134, 93, .18); }
+@keyframes lifeops-theme-warp {
+  0% { transform: scale(.04) rotate(-8deg); border-radius: 47% 53% 58% 42% / 54% 44% 56% 46%; }
+  42% { transform: scale(.92) rotate(4deg); border-radius: 61% 39% 46% 54% / 41% 58% 42% 59%; }
+  100% { transform: scale(1.18) rotate(0deg); border-radius: 50%; opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .theme-warp { animation-duration: 1ms; opacity: 0; }
+}
 .lifeops-menu-enter { animation: lifeops-menu-enter 150ms var(--ease-standard) both; }
 @keyframes lifeops-menu-enter {
   from { opacity: 0; transform: translateY(-4px) scale(.97); }
