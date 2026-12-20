@@ -87,7 +87,7 @@ export default function Overview() {
       <section aria-labelledby="needs-attention">
         <div className="mb-3 flex items-end justify-between gap-3">
           <div><p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-danger">01 / Priority queue</p><h2 id="needs-attention" className="mt-1 text-xl font-semibold tracking-tight">Needs attention</h2><p className="mt-1 text-sm text-muted">Items requiring review or intervention.</p></div>
-           <span className="hidden items-center gap-1.5 text-[11px] text-muted sm:inline-flex"><span className="size-1.5 rounded-full bg-[var(--success)]" /> <span key={liveLabel} className="motion-safe:animate-[lifeops-fade-in_320ms_var(--ease-standard)_both]">{liveLabel === "Live household status" ? "Live data" : "Updated just now"}</span></span>
+          <span className="hidden items-center gap-1.5 text-[11px] text-muted sm:inline-flex"><span className="size-1.5 rounded-full bg-[var(--success)]" /> <span key={liveLabel} className="motion-safe:animate-[lifeops-fade-in_320ms_var(--ease-standard)_both]">{liveLabel === "Live household status" ? "Live data" : "Updated just now"}</span></span>
         </div>
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {[
@@ -95,13 +95,17 @@ export default function Overview() {
             { key: "overdue_tasks" as const, label: "Overdue tasks", detail: "Past their due date", icon: Clock3, to: "/tasks?scope=overdue", tone: "text-[var(--warning)]" },
             { key: "maintenance_overdue" as const, label: "Overdue maintenance", detail: "Requires scheduling", icon: Wrench, to: "/maintenance", tone: "text-[var(--warning)]" },
             { key: "approvals_waiting" as const, label: "Approvals waiting", detail: "Pending your decision", icon: ClipboardList, to: "/my-work", tone: "text-[var(--info)]" },
-          ].map((item) => (
-             <Link key={item.key} to={item.to} className={`velocity-tilt group rounded-xl border bg-surface p-4 transition hover:-translate-y-0.5 hover:border-accent/40 hover:bg-surface2/70 ${summary.data?.[item.key] === 0 ? "border-[var(--success)]/35" : "border-line"}`}>
-               <div className="flex items-center justify-between"><span className={`grid size-8 place-items-center rounded-lg bg-surface2 ${item.tone}`}><item.icon className="size-4" /></span><ArrowUpRight className="size-4 text-muted/60 group-hover:text-accent" /></div>
-               {summary.isLoading ? <Skeleton className="mt-4 h-7 w-12" /> : <p key={`${item.key}-${value(item.key)}`} className={`mt-4 font-mono text-[1.7rem] font-semibold leading-none tracking-tight tabular-nums motion-safe:animate-[lifeops-fade-in_420ms_var(--ease-standard)_both] ${item.key === "open_incidents" && value(item.key) !== 0 ? "text-danger" : value(item.key) === 0 ? "text-[var(--success)]" : ""}`}>{value(item.key)}</p>}
+          ].map((item, index) => {
+            const count = value(item.key);
+            const urgent = !summary.isError && count !== 0 && (item.key === "open_incidents" || item.key === "overdue_tasks" || item.key === "maintenance_overdue");
+            return (
+            <Link key={item.key} to={item.to} style={{ animationDelay: `${index * 70}ms` }} className={`velocity-tilt group rounded-xl border bg-surface p-4 transition-[transform,box-shadow,border-color,background-color] duration-300 hover:-translate-y-0.5 hover:border-accent/40 hover:bg-surface2/70 motion-safe:animate-[lifeops-fade-in_420ms_var(--ease-standard)_both] ${urgent ? "border-danger/55 bg-danger/[0.035] shadow-[0_8px_24px_-18px_var(--danger)]" : "border-line"}`}>
+              <div className="flex items-center justify-between"><span className={`grid size-8 place-items-center rounded-lg bg-surface2 ${urgent ? "bg-danger/10" : ""} ${item.tone}`}><item.icon className="size-4" /></span><ArrowUpRight className="size-4 text-muted/60 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent" /></div>
+              {summary.isLoading ? <Skeleton className="mt-4 h-7 w-12" /> : <p key={`${item.key}-${count}`} className={`mt-4 font-mono text-[1.7rem] font-semibold leading-none tracking-tight tabular-nums motion-safe:animate-[lifeops-fade-in_420ms_var(--ease-standard)_both] ${urgent ? "text-danger" : ""}`}>{count}</p>}
               <p className="mt-2 text-sm font-medium">{item.label}</p><p className="mt-0.5 text-xs text-muted">{item.detail}</p>
             </Link>
-          ))}
+            );
+          })}
         </div>
       </section>
 
@@ -114,7 +118,7 @@ export default function Overview() {
                 { key: "active_tasks" as const, label: "Active tasks", detail: "Currently in progress", icon: CheckSquare, to: "/tasks?scope=all", tone: "text-accent" },
                 { key: "my_tasks" as const, label: "My active tasks", detail: "Assigned to you", icon: CheckSquare, to: "/my-work", tone: "text-accent" },
                 { key: "pending_requests" as const, label: "Pending requests", detail: "Awaiting progress", icon: ClipboardList, to: "/requests?tab=all", tone: "text-[var(--info)]" },
-             ].map((item) => <Link key={item.key} to={item.to} className="velocity-tilt group flex items-center gap-3 rounded-xl border border-line bg-surface p-4 transition hover:border-accent/40"><span className={`grid size-9 place-items-center rounded-lg bg-surface2 ${item.tone}`}><item.icon className="size-[17px]" /></span><span className="min-w-0 flex-1">{summary.isLoading ? <Skeleton className="mb-1 h-6 w-10" /> : <span key={`${item.key}-${value(item.key)}`} className={`block font-mono text-xl font-semibold tabular-nums motion-safe:animate-[lifeops-fade-in_420ms_var(--ease-standard)_both] ${value(item.key) === 0 ? "text-[var(--success)]" : ""}`}>{value(item.key)}</span>}<span className="block text-sm font-medium">{item.label}</span><span className="mt-0.5 block text-xs text-muted">{item.detail}</span></span><ArrowUpRight className="size-4 text-muted/60 group-hover:text-accent" /></Link>)}
+              ].map((item, index) => <Link key={item.key} to={item.to} style={{ animationDelay: `${index * 70 + 180}ms` }} className="velocity-tilt group flex items-center gap-3 rounded-xl border border-line bg-surface p-4 transition-[transform,border-color,background-color] duration-300 hover:-translate-y-0.5 hover:border-accent/40 hover:bg-surface2/70 motion-safe:animate-[lifeops-fade-in_420ms_var(--ease-standard)_both]"><span className={`grid size-9 place-items-center rounded-lg bg-surface2 ${item.tone}`}><item.icon className="size-[17px]" /></span><span className="min-w-0 flex-1">{summary.isLoading ? <Skeleton className="mb-1 h-6 w-10" /> : <span key={`${item.key}-${value(item.key)}`} className="block font-mono text-xl font-semibold tabular-nums motion-safe:animate-[lifeops-fade-in_420ms_var(--ease-standard)_both]">{value(item.key)}</span>}<span className="block text-sm font-medium">{item.label}</span><span className="mt-0.5 block text-xs text-muted">{item.detail}</span></span><ArrowUpRight className="size-4 text-muted/60 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent" /></Link>)}
             </div>
           </section>
 
@@ -122,7 +126,7 @@ export default function Overview() {
           <Card title="Recent changes" action={<Link to="/activity" className="inline-flex items-center gap-1 text-xs font-medium text-muted transition hover:text-accent">View activity <ArrowRight className="size-3.5" /></Link>}>
             {activity.isLoading ? <ActivityLoading /> : activity.isError ? <ErrorNote message={(activity.error as Error).message} /> : (activity.data?.items.length ? (
               <ul className="divide-y divide-line">{activity.data.items.map((a) => (
-                 <li key={a.id} className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0 motion-safe:animate-[lifeops-fade-in_420ms_var(--ease-standard)_both]" style={{ animationDelay: `${Math.min(240, activity.data.items.indexOf(a) * 45)}ms` }}>
+                <li key={a.id} className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0 motion-safe:animate-[lifeops-fade-in_420ms_var(--ease-standard)_both]" style={{ animationDelay: `${Math.min(240, activity.data.items.indexOf(a) * 45)}ms` }}>
                   <div className="min-w-0">{a.url ? <Link to={a.url} className="block truncate text-sm hover:text-accent">{label(a)}</Link> : <p className="truncate text-sm">{label(a)}</p>}<p className="mt-0.5 text-xs text-muted">{a.record_type}{a.record_number ? ` · ${a.record_number}` : ""}</p></div>
                   <span className="shrink-0 text-xs text-muted">{fmt(a.created_at)}</span>
                 </li>

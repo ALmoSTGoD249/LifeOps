@@ -16,6 +16,8 @@ export function Button({ variant = "subtle", busy, className, children, disabled
     <button
       {...p}
       disabled={disabled || busy}
+      aria-busy={busy || undefined}
+      data-busy={busy ? "true" : undefined}
       style={style}
       onPointerMove={(e) => {
         const rect = e.currentTarget.getBoundingClientRect();
@@ -32,9 +34,9 @@ export function Button({ variant = "subtle", busy, className, children, disabled
         e.currentTarget.style.removeProperty("--button-magnetic-y");
         onPointerLeave?.(e);
       }}
-      className={cx("lifeops-button inline-flex h-9 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-3.5 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:pointer-events-none disabled:opacity-50", v, className)}
+      className={cx("lifeops-button touch-manipulation select-none inline-flex h-9 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-3.5 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent active:scale-[.985] disabled:pointer-events-none disabled:opacity-50", v, className)}
     >
-      {busy && <Loader2 className="size-4 animate-spin" />}{children}
+      {busy && <Loader2 aria-hidden="true" className="size-4 motion-safe:animate-spin" />}{children}
     </button>
   );
 }
@@ -64,7 +66,7 @@ export function HoldToDelete({
 }: HoldToDeleteProps) {
   const [progress, setProgress] = useState(0);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const progressTimer = useRef<ReturnType<typeof setInterval> | null>(null);
+  const progressTimer = useRef<number | null>(null);
   const startedAt = useRef(0);
   const pointerInteraction = useRef(false);
   const completed = useRef(false);
@@ -72,7 +74,7 @@ export function HoldToDelete({
 
   const clearHold = () => {
     if (timer.current) clearTimeout(timer.current);
-    if (progressTimer.current) clearInterval(progressTimer.current);
+    if (progressTimer.current) cancelAnimationFrame(progressTimer.current);
     timer.current = null;
     progressTimer.current = null;
   };
@@ -93,9 +95,13 @@ export function HoldToDelete({
     setProgress(0);
     event.currentTarget.setPointerCapture?.(event.pointerId);
     clearHold();
-    progressTimer.current = setInterval(() => {
+    const updateProgress = () => {
       setProgress(Math.min(1, (performance.now() - startedAt.current) / duration));
-    }, 16);
+      if (performance.now() - startedAt.current < duration) {
+        progressTimer.current = requestAnimationFrame(updateProgress);
+      }
+    };
+    progressTimer.current = requestAnimationFrame(updateProgress);
     timer.current = setTimeout(() => {
       clearHold();
       completed.current = true;
@@ -285,7 +291,7 @@ export function EmptyState({ icon: Icon, title, text, children }: { icon: Lucide
   );
 }
 
-export function Spinner() { return <div className="grid h-full place-items-center"><Loader2 className="size-5 animate-spin text-muted" /></div>; }
+export function Spinner() { return <div role="status" aria-label="Loading" className="grid h-full place-items-center"><Loader2 aria-hidden="true" className="size-5 motion-safe:animate-spin text-muted" /></div>; }
 export function ErrorNote({ message }: { message: string }) { return <p role="alert" className="rounded-lg border border-danger/40 bg-danger/10 px-3 py-2 text-sm text-danger">{message}</p>; }
 
 export function Modal({ title, onClose, children, wide }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean }) {
@@ -296,7 +302,7 @@ export function Modal({ title, onClose, children, wide }: { title: string; onClo
   }, [onClose]);
   return (
     <div className="lifeops-overlay fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4" onMouseDown={onClose}>
-      <div role="dialog" aria-modal="true" aria-label={title} onMouseDown={(e) => e.stopPropagation()} className={cx("max-h-[92svh] w-full overflow-auto rounded-t-2xl border border-line bg-surface shadow-[var(--shadow)] sm:rounded-2xl", wide ? "max-w-3xl" : "max-w-xl")}>
+      <div role="dialog" aria-modal="true" aria-label={title} onMouseDown={(e) => e.stopPropagation()} className={cx("lifeops-modal-panel max-h-[92svh] w-full overflow-auto rounded-t-2xl border border-line bg-surface shadow-[var(--shadow)] sm:rounded-2xl", wide ? "max-w-3xl" : "max-w-xl")}>
         <header className="sticky top-0 flex items-center justify-between border-b border-line bg-surface px-5 py-3.5"><h2 className="text-sm font-medium">{title}</h2><button aria-label="Close" onClick={onClose} className="grid size-8 place-items-center rounded-lg text-muted hover:bg-surface2"><X className="size-4" /></button></header>
         <div className="p-5">{children}</div>
       </div>

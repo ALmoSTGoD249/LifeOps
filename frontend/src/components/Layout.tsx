@@ -18,14 +18,19 @@ function useOutside(onClose: () => void) {
   return ref;
 }
 
-function Menu({ trigger, children, align = "right", wide = false, menuClassName }: { trigger: (toggle: () => void, open: boolean) => ReactNode; children: (close: () => void) => ReactNode; align?: "left" | "right"; wide?: boolean; menuClassName?: string }) {
+function Menu({ trigger, children, align = "right", wide = false, menuClassName }: { trigger: (toggle: (event?: { currentTarget: EventTarget | null }) => void, open: boolean) => ReactNode; children: (close: () => void) => ReactNode; align?: "left" | "right"; wide?: boolean; menuClassName?: string }) {
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [placement, setPlacement] = useState<{ horizontal: "left" | "right"; vertical: "above" | "below" }>({ horizontal: align, vertical: "below" });
   const closeTimer = useRef<number | null>(null);
+  const triggerRef = useRef<HTMLElement | null>(null);
   const close = () => setOpen(false);
   const ref = useOutside(close);
   const menuRef = useRef<HTMLDivElement>(null);
+  const toggle = (event?: { currentTarget: EventTarget | null }) => {
+    if (!open && event?.currentTarget instanceof HTMLElement) triggerRef.current = event.currentTarget;
+    setOpen((value) => !value);
+  };
 
   useEffect(() => {
     if (closeTimer.current) window.clearTimeout(closeTimer.current);
@@ -42,9 +47,21 @@ function Menu({ trigger, children, align = "right", wide = false, menuClassName 
 
   useEffect(() => {
     if (!open) return;
-    const onKeyDown = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        setOpen(false);
+        triggerRef.current?.focus();
+      }
+    };
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const frame = requestAnimationFrame(() => menuRef.current?.querySelector<HTMLElement>("button:not([disabled])")?.focus());
+    return () => cancelAnimationFrame(frame);
   }, [open]);
 
   useLayoutEffect(() => {
@@ -64,14 +81,24 @@ function Menu({ trigger, children, align = "right", wide = false, menuClassName 
   const origin = `${placement.vertical === "below" ? "top" : "bottom"} ${placement.horizontal}`;
   return (
     <div ref={ref} className="relative">
-      {trigger(() => setOpen((o) => !o), open)}
-      {mounted && <div ref={menuRef} style={{ transformOrigin: origin }} data-menu-open={open} className={cx("lifeops-menu absolute z-40 max-w-[calc(100vw-1rem)] overflow-hidden rounded-xl border border-line bg-surface p-1.5 shadow-2xl", open ? "lifeops-menu-enter" : "lifeops-menu-exit", placement.vertical === "above" && "lifeops-menu-enter-above", wide ? "w-96" : "w-64", placement.vertical === "below" ? "top-11" : "bottom-11", placement.horizontal === "right" ? "right-0" : "left-0", menuClassName)}>{children(close)}</div>}
+      {trigger(toggle, open)}
+      {mounted && <div ref={menuRef} role="menu" tabIndex={-1} onKeyDown={(e) => {
+        const items = Array.from(e.currentTarget.querySelectorAll<HTMLElement>("button:not([disabled])"));
+        const index = items.indexOf(document.activeElement as HTMLElement);
+        if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+          e.preventDefault();
+          items[(index + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length]?.focus();
+        } else if (e.key === "Home" || e.key === "End") {
+          e.preventDefault();
+          items[e.key === "Home" ? 0 : items.length - 1]?.focus();
+        }
+      }} style={{ transformOrigin: origin }} data-menu-open={open} className={cx("lifeops-menu absolute z-40 max-w-[calc(100vw-1rem)] overflow-hidden rounded-xl border border-line bg-surface p-1.5 shadow-2xl", open ? "lifeops-menu-enter" : "lifeops-menu-exit", placement.vertical === "above" && "lifeops-menu-enter-above", wide ? "w-96" : "w-64", placement.vertical === "below" ? "top-11" : "bottom-11", placement.horizontal === "right" ? "right-0" : "left-0", menuClassName)}>{children(close)}</div>}
     </div>
   );
 }
 
 const itemCls = "flex w-full items-center gap-2.5 whitespace-nowrap rounded-lg px-2.5 py-2 text-left text-sm text-ink hover:bg-surface2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
-const iconBtn = "grid size-9 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
+const iconBtn = "grid size-10 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
 
 type Hit = { kind: string; number: string; title: string; subtitle: string; url: string };
 type SearchOut = { q: string; total: number; groups: Record<string, Hit[]> };
@@ -177,7 +204,7 @@ function NavList({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: (
             {!collapsed && <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted/60">{group.label}</p>}
             {items.map((n) => (
               <NavLink key={n.path} to={n.path} end={n.path === "/"} onClick={onNavigate} title={collapsed ? n.label : undefined}
-                className={({ isActive }) => cx("lifeops-nav-link flex min-h-9 items-center gap-3 rounded-lg px-3 py-2 text-[13px] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent", isActive ? "bg-surface2 text-ink shadow-[inset_2px_0_0_var(--accent)]" : "text-muted hover:bg-surface2/60", collapsed && "justify-center px-0")}>
+                className={({ isActive }) => cx("lifeops-nav-link flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 text-[13px] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent", isActive ? "bg-surface2 text-ink shadow-[inset_2px_0_0_var(--accent)]" : "text-muted hover:bg-surface2/60", collapsed && "justify-center px-0")}>
                 <n.icon className="size-[17px] shrink-0" />{!collapsed && <span className="truncate">{n.label}</span>}
               </NavLink>
             ))}
@@ -237,18 +264,18 @@ export default function Layout() {
 
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center gap-2 border-b border-line bg-surface px-3 pt-[env(safe-area-inset-top)] sm:px-5">
-          <button onClick={() => setPalette(true)} className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-lg border border-line bg-surface2 px-3 text-sm text-muted hover:border-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:max-w-sm sm:flex-none sm:basis-96">
+          <button onClick={() => setPalette(true)} aria-label="Search (Ctrl K)" className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-lg border border-line bg-surface2 px-3 text-sm text-muted hover:border-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:max-w-sm sm:flex-none sm:basis-96">
             <Search className="size-4 shrink-0" /><span className="truncate">Search</span><kbd className="ml-auto hidden rounded border border-line px-1.5 font-mono text-[10px] sm:block">Ctrl K</kbd>
           </button>
           <div className="ml-auto flex items-center gap-1">
-             <Menu menuClassName="lifeops-quick-menu" trigger={(t, open) => <button onClick={t} aria-label="Quick create" aria-expanded={open} className={cx("lifeops-quick-trigger grid size-9 place-items-center rounded-lg bg-accent text-accentfg hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent", open && "is-open")}><Plus className="size-4" /></button>}>
+             <Menu menuClassName="lifeops-quick-menu" trigger={(t, open) => <button onClick={t} aria-label="Quick create" aria-haspopup="menu" aria-expanded={open} className={cx("lifeops-quick-trigger grid size-10 place-items-center rounded-lg bg-accent text-accentfg hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent", open && "is-open")}><Plus className="size-4" /></button>}>
                {(close) => quick.map(([l, p], index) => <button key={p} style={{ "--quick-delay": `${index * 22}ms` } as CSSProperties} className={cx(itemCls, "lifeops-quick-item")} onClick={() => { nav(p); close(); }}>{l}</button>)}
              </Menu>
             <NotificationsMenu />
-            <Menu trigger={(t) => <button onClick={t} aria-label="Theme" className={iconBtn}><ThemeIcon className="size-[18px]" /></button>}>
+             <Menu trigger={(t, open) => <button onClick={t} aria-label="Theme" aria-haspopup="menu" aria-expanded={open} className={iconBtn}><ThemeIcon className="size-[18px]" /></button>}>
               {(close) => themes.map(([v, l, I]) => <button key={v} className={cx(itemCls, prefs.theme === v && "text-accent")} onClick={() => { switchTheme(v); close(); }}><I className="size-4" />{l}</button>)}
             </Menu>
-            <Menu trigger={(t) => <button onClick={t} aria-label="Account" className="ml-1 rounded-full"><Avatar name={user?.full_name ?? ""} src={user?.avatar_url} /></button>}>
+             <Menu trigger={(t, open) => <button onClick={t} aria-label="Account" aria-haspopup="menu" aria-expanded={open} className="ml-1 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"><Avatar name={user?.full_name ?? ""} src={user?.avatar_url} /></button>}>
               {(close) => (
                 <>
                   <div className="px-2.5 py-2"><p className="truncate text-sm font-medium">{user?.full_name}</p><p className="truncate text-xs text-muted">{user?.email}</p></div>
@@ -266,13 +293,13 @@ export default function Layout() {
 
       <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden">
         {bottom.map((n) => (
-          <NavLink key={n.path} to={n.path} end={n.path === "/"} className={({ isActive }) => cx("flex flex-col items-center gap-1 py-2.5 text-[11px]", isActive ? "text-accent" : "text-muted")}><n.icon className="size-5" />{n.label.replace("Service ", "")}</NavLink>
+           <NavLink key={n.path} to={n.path} end={n.path === "/"} className={({ isActive }) => cx("flex min-h-14 flex-col items-center justify-center gap-1 py-2.5 text-[11px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent", isActive ? "text-accent" : "text-muted")}><n.icon className="size-5" />{n.label.replace("Service ", "")}</NavLink>
         ))}
-        <button onClick={() => setMore(true)} className="flex flex-col items-center gap-1 py-2.5 text-[11px] text-muted"><MoreHorizontal className="size-5" />More</button>
+         <button onClick={() => setMore(true)} aria-label="More navigation" className="flex min-h-14 flex-col items-center justify-center gap-1 py-2.5 text-[11px] text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"><MoreHorizontal className="size-5" />More</button>
       </nav>
       {more && (
         <div className="fixed inset-0 z-50 flex items-end lifeops-overlay md:hidden" onClick={() => setMore(false)}>
-          <div className="max-h-[80svh] w-full overflow-auto rounded-t-2xl border-t border-line bg-surface pb-[env(safe-area-inset-bottom)]" onClick={(e) => e.stopPropagation()}>
+           <div role="dialog" aria-label="Navigate" className="max-h-[80svh] w-full overflow-auto rounded-t-2xl border-t border-line bg-surface pb-[env(safe-area-inset-bottom)]" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between px-5 pt-4"><span className="text-sm font-medium">Navigate</span><button aria-label="Close" onClick={() => setMore(false)} className={iconBtn}><X className="size-4" /></button></div>
             <NavList collapsed={false} onNavigate={() => setMore(false)} />
           </div>

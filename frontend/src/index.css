@@ -76,6 +76,8 @@
   --motion-base: 180ms;
   --motion-slow: 260ms;
   --ease-standard: cubic-bezier(.2, .7, .2, 1);
+  --ease-enter: cubic-bezier(.16, 1, .3, 1);
+  --ease-exit: cubic-bezier(.4, 0, 1, 1);
 }
 
 [data-theme="light"] {
@@ -814,3 +816,119 @@ input[type="checkbox"]:active { transform: scale(.9, .82); }
 .velocity-tilt { transition: transform var(--motion-base) var(--ease-standard), border-color var(--motion-base) var(--ease-standard), box-shadow var(--motion-base) var(--ease-standard); transform: perspective(900px) rotateX(0deg) rotateY(0deg) translateY(0); transform-style: preserve-3d; }
 .velocity-tilt:hover { transform: perspective(900px) rotateX(.6deg) rotateY(-.6deg) translateY(-2px); box-shadow: var(--shadow-md); }
 @media (prefers-reduced-motion: reduce) { .lifeops-skeleton { animation: none; } .velocity-tilt, .lifeops-button { transition: none; } }
+
+/* -------------------------------------------------------------------------- */
+/* Motion refinement — purposeful state change, restrained interaction        */
+/* -------------------------------------------------------------------------- */
+.lifeops-button {
+  transition:
+    transform var(--motion-fast) var(--ease-standard),
+    color var(--motion-fast) var(--ease-standard),
+    border-color var(--motion-fast) var(--ease-standard),
+    background-color var(--motion-fast) var(--ease-standard),
+    box-shadow var(--motion-fast) var(--ease-standard);
+}
+.lifeops-button:hover:not(:disabled) {
+  box-shadow: 0 3px 12px color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.lifeops-button:active:not(:disabled) {
+  transform: translate3d(var(--button-magnetic-x, 0px), 1px, 0) scale(.975, .96);
+  transition-duration: 70ms;
+}
+
+/* The panel and scrim enter together; the tiny overshoot is reserved for this
+   important state change. */
+.lifeops-overlay { animation: lifeops-overlay-in var(--motion-base) var(--ease-enter) both; }
+.lifeops-modal-panel {
+  animation: lifeops-modal-in var(--motion-slow) var(--ease-enter) both;
+  transform-origin: 50% 100%;
+}
+@keyframes lifeops-overlay-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes lifeops-modal-in {
+  from { opacity: 0; transform: translateY(12px) scale(.985); }
+  65% { opacity: 1; transform: translateY(-1px) scale(1.002); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@media (min-width: 641px) {
+  .lifeops-modal-panel { transform-origin: 50% 50%; }
+}
+
+/* Pointer following stays interruptible: transitions, not a competing
+   animation, handle every direction change. */
+.lifeops-tilt-card {
+  transition: transform var(--motion-slow) var(--ease-standard);
+  will-change: transform;
+}
+.lifeops-tilt-card:hover { transition-duration: 90ms; }
+
+.lifeops-number-pop {
+  animation: lifeops-number-pop var(--motion-base) var(--ease-enter) both;
+  transform-origin: 50% 75%;
+}
+@keyframes lifeops-number-pop {
+  from { opacity: .35; transform: translateY(4px) scale(.92); }
+  70% { opacity: 1; transform: translateY(-1px) scale(1.025); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Text/icon swaps use a small diagonal arc, with opacity as the secondary
+   action. Transitions make rapid toggles settle at the latest state. */
+.lifeops-text-swap > *, .lifeops-icon-swap > * {
+  transition: transform var(--motion-base) var(--ease-standard), opacity var(--motion-fast) linear;
+}
+.lifeops-text-swap > :last-child, .lifeops-icon-swap > :last-child {
+  transform: translate3d(4px, 100%, 0);
+}
+.lifeops-text-swap.is-active > :first-child, .lifeops-icon-swap.is-active > :first-child {
+  transform: translate3d(-4px, -100%, 0);
+}
+
+/* Celebration is intentionally the most exaggerated primitive. */
+.lifeops-confetti.is-active i { animation: lifeops-confetti .62s var(--ease-enter) both; }
+@keyframes lifeops-confetti {
+  0% { opacity: 0; transform: rotate(var(--angle)) translateY(3px) scale(.6); }
+  12% { opacity: 1; transform: rotate(var(--angle)) translateY(-4px) scale(1); }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--angle)) translateY(-48px)
+      translateX(calc((var(--confetti-i) - 6) * 7px)) rotate(160deg);
+  }
+}
+
+.lifeops-error-shake.is-shaking { animation: lifeops-error-shake 280ms var(--ease-standard) both; }
+@keyframes lifeops-error-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  50% { transform: translateX(4px); }
+  75% { transform: translateX(-2px); }
+}
+
+.lifeops-skeleton.is-shimmering::after { animation: lifeops-shimmer 1.8s linear infinite; }
+.lifeops-skeleton.is-revealing { animation: lifeops-reveal var(--motion-slow) var(--ease-enter) both; }
+.lifeops-skeleton:not(.is-shimmering):not(.is-revealing) { animation: none; }
+
+/* Menu motion is short and attached to its origin; exit uses slow-in so it
+   does not compete with the next menu state. */
+.lifeops-menu-enter, .lifeops-menu-exit {
+  animation-duration: var(--motion-base);
+  animation-fill-mode: both;
+}
+.lifeops-menu-enter { animation-timing-function: var(--ease-enter); }
+.lifeops-menu-exit { animation-timing-function: var(--ease-exit); }
+
+@media (prefers-reduced-motion: reduce) {
+  .lifeops-overlay,
+  .lifeops-modal-panel,
+  .lifeops-number-pop,
+  .lifeops-confetti.is-active i,
+  .lifeops-error-shake.is-shaking,
+  .lifeops-skeleton.is-revealing,
+  .lifeops-menu-enter,
+  .lifeops-menu-exit { animation: none !important; }
+  .lifeops-tilt-card,
+  .lifeops-text-swap > *,
+  .lifeops-icon-swap > *,
+  .lifeops-button,
+  .lifeops-skeleton.is-shimmering::after { transition: none !important; }
+  .lifeops-confetti i { opacity: 0 !important; }
+}
