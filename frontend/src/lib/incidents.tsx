@@ -16,7 +16,7 @@ export type Attach = { id: string; name: string; size: number; mime: string; cre
 
 export const STATE_LABEL: Record<string, string> = { new: "New", in_progress: "In Progress", on_hold: "On Hold", resolved: "Resolved", closed: "Closed", cancelled: "Cancelled" };
 export const PRIORITY_LABEL: Record<number, string> = { 1: "Critical", 2: "High", 3: "Moderate", 4: "Low" };
-export const LEVEL_LABEL: Record<number, string> = { 1: "High", 2: "Medium", 3: "Low" };
+export const LEVEL_LABEL: Record<number, string> = { 1: "Act now", 2: "Act soon", 3: "Monitor" };
 export const CODE_LABEL = (c: string) => c.replace(/_/g, " ").replace(/^./, (s) => s.toUpperCase());
 const PRIORITY_COLOR: Record<number, string> = { 1: "#ff6b6b", 2: "#f5a15a", 3: "#e8c95a", 4: "#8a8d94" };
 const STATE_COLOR: Record<string, string> = { new: "#7c9cff", in_progress: "#7c9cff", on_hold: "#f5a15a", resolved: "#5cc98a", closed: "#8a8d94", cancelled: "#8a8d94" };

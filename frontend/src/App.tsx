@@ -28,7 +28,7 @@ import ActivityPage from "./pages/Activity";
 
 export default function App() {
   const { user, loading } = useAuth();
-  if (loading) return <div className="h-dvh"><Spinner /></div>;
+  if (loading) return <div className="min-h-svh h-[100svh]"><Spinner /></div>;
   if (!user) return <Login />;
   return (
     <Routes>

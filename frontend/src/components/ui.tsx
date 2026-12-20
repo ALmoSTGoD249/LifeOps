@@ -13,7 +13,7 @@ export function Button({ variant = "subtle", busy, className, children, disabled
     ghost: "text-muted hover:text-ink hover:bg-surface2",
   }[variant];
   return (
-    <button {...p} disabled={disabled || busy} className={cx("inline-flex items-center justify-center gap-2 rounded-lg px-3.5 h-9 text-sm font-medium transition disabled:opacity-50 disabled:pointer-events-none", v, className)}>
+    <button {...p} disabled={disabled || busy} className={cx("inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg px-3.5 h-9 text-sm font-medium transition disabled:opacity-50 disabled:pointer-events-none", v, className)}>
       {busy && <Loader2 className="size-4 animate-spin" />}{children}
     </button>
   );
@@ -23,14 +23,14 @@ export function Field({ label, error, ...p }: InputHTMLAttributes<HTMLInputEleme
   return (
     <label className="block">
       <span className="mb-1.5 block text-xs font-medium text-muted">{label}</span>
-      <input {...p} className="h-10 w-full rounded-lg border border-line bg-surface2 px-3 text-sm text-ink placeholder:text-muted/60 focus:border-accent focus:outline-none" />
+      <input {...p} className="h-10 w-full rounded-lg border border-line bg-surface2 px-3 text-sm text-ink placeholder:text-muted/60" />
       {error && <span className="mt-1 block text-xs text-danger">{error}</span>}
     </label>
   );
 }
 
 export function Select(p: SelectHTMLAttributes<HTMLSelectElement>) {
-  return <select {...p} className={cx("h-9 rounded-lg border border-line bg-surface2 px-2 text-sm text-ink focus:border-accent focus:outline-none disabled:opacity-50", p.className)} />;
+  return <select {...p} className={cx("h-9 rounded-lg border border-line bg-surface2 px-2 text-sm text-ink disabled:opacity-50", p.className)} />;
 }
 
 export function Card({ title, action, children, className }: { title?: string; action?: ReactNode; children: ReactNode; className?: string }) {
@@ -70,8 +70,8 @@ export function Modal({ title, onClose, children, wide }: { title: string; onClo
     return () => window.removeEventListener("keydown", h);
   }, [onClose]);
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 backdrop-blur-sm sm:items-center sm:p-4" onMouseDown={onClose}>
-      <div role="dialog" aria-modal="true" aria-label={title} onMouseDown={(e) => e.stopPropagation()} className={cx("max-h-[92dvh] w-full overflow-auto rounded-t-2xl border border-line bg-surface shadow-2xl sm:rounded-2xl", wide ? "max-w-3xl" : "max-w-xl")}>
+    <div className="lifeops-overlay fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4" onMouseDown={onClose}>
+      <div role="dialog" aria-modal="true" aria-label={title} onMouseDown={(e) => e.stopPropagation()} className={cx("max-h-[92dvh] w-full overflow-auto rounded-t-2xl border border-line bg-surface shadow-[var(--shadow)] sm:rounded-2xl", wide ? "max-w-3xl" : "max-w-xl")}>
         <header className="sticky top-0 flex items-center justify-between border-b border-line bg-surface px-5 py-3.5"><h2 className="text-sm font-medium">{title}</h2><button aria-label="Close" onClick={onClose} className="grid size-8 place-items-center rounded-lg text-muted hover:bg-surface2"><X className="size-4" /></button></header>
         <div className="p-5">{children}</div>
       </div>
@@ -83,7 +83,7 @@ export function TextArea({ label, error, ...p }: TextareaHTMLAttributes<HTMLText
   return (
     <label className="block">
       <span className="mb-1.5 block text-xs font-medium text-muted">{label}</span>
-      <textarea {...p} className="min-h-24 w-full rounded-lg border border-line bg-surface2 px-3 py-2 text-sm text-ink placeholder:text-muted/60 focus:border-accent focus:outline-none" />
+      <textarea {...p} className="min-h-24 w-full rounded-lg border border-line bg-surface2 px-3 py-2 text-sm text-ink placeholder:text-muted/60" />
       {error && <span className="mt-1 block text-xs text-danger">{error}</span>}
     </label>
   );

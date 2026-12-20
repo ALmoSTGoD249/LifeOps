@@ -19,7 +19,7 @@ export default function Login() {
   }
 
   return (
-    <main className="grid min-h-dvh place-items-center px-4">
+    <main className="grid min-h-svh h-[100svh] place-items-center px-4">
       <div className="w-full max-w-sm">
         <div className="mb-8 text-center">
           <div className="mx-auto mb-4 grid size-11 place-items-center rounded-xl bg-accent font-semibold text-accentfg">L</div>

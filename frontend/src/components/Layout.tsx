@@ -54,13 +54,13 @@ function Palette({ onClose }: { onClose: () => void }) {
   const flat = groups.flatMap(([, v]) => v);
   const go = (p: string) => { nav(p); onClose(); };
   return (
-    <div className="fixed inset-0 z-50 grid place-items-start bg-black/50 px-4 pt-[10vh] backdrop-blur-sm" onMouseDown={onClose}>
-      <div role="dialog" aria-label="Search" className="mx-auto w-full max-w-2xl overflow-hidden rounded-xl border border-line bg-surface shadow-2xl" onMouseDown={(e) => e.stopPropagation()}>
+    <div className="fixed inset-0 z-50 grid place-items-start lifeops-overlay px-4 pt-[10svh]" onMouseDown={onClose}>
+      <div role="dialog" aria-label="Search" className="mx-auto w-full max-w-2xl overflow-hidden rounded-xl border border-line bg-surface shadow-[var(--shadow)]" onMouseDown={(e) => e.stopPropagation()}>
         <div className="flex items-center gap-2 border-b border-line px-4">
           <Search className="size-4 text-muted" />
           <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === "Escape") onClose(); if (e.key === "Enter") { if (flat[0]) go(flat[0].url); else if (sections[0]) go(sections[0].path); } }} placeholder="Search incidents, tasks, requests, assets, knowledge..." className="h-12 flex-1 bg-transparent text-sm outline-none placeholder:text-muted/60" />
         </div>
-        <div className="max-h-[65vh] overflow-auto p-2">
+        <div className="max-h-[65svh] overflow-auto p-2">
           {dq.length < 2 ? (
             <>
               <p className="px-2 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted/60">Sections</p>
@@ -167,7 +167,7 @@ export default function Layout() {
   const bottom = NAV.filter((n) => ["/", "/my-work", "/incidents", "/tasks"].includes(n.path));
 
   return (
-    <div className="flex h-dvh bg-bg">
+    <div className="flex min-h-svh h-[100svh] overflow-hidden bg-bg">
       <aside className={cx("hidden flex-col border-r border-line bg-surface transition-[width] duration-200 md:flex", collapsed ? "w-16" : "w-60")}>
         <div className={cx("flex h-14 items-center gap-2.5 px-4", collapsed && "justify-center px-0")}>
           <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-accent text-sm font-semibold text-accentfg">L</span>
@@ -215,8 +215,8 @@ export default function Layout() {
         <button onClick={() => setMore(true)} className="flex flex-col items-center gap-1 py-2.5 text-[11px] text-muted"><MoreHorizontal className="size-5" />More</button>
       </nav>
       {more && (
-        <div className="fixed inset-0 z-50 flex items-end bg-black/50 md:hidden" onClick={() => setMore(false)}>
-          <div className="max-h-[80dvh] w-full overflow-auto rounded-t-2xl border-t border-line bg-surface pb-[env(safe-area-inset-bottom)]" onClick={(e) => e.stopPropagation()}>
+        <div className="fixed inset-0 z-50 flex items-end lifeops-overlay md:hidden" onClick={() => setMore(false)}>
+          <div className="max-h-[80svh] w-full overflow-auto rounded-t-2xl border-t border-line bg-surface pb-[env(safe-area-inset-bottom)]" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between px-5 pt-4"><span className="text-sm font-medium">Navigate</span><button aria-label="Close" onClick={() => setMore(false)} className={iconBtn}><X className="size-4" /></button></div>
             <NavList collapsed={false} onNavigate={() => setMore(false)} />
           </div>
