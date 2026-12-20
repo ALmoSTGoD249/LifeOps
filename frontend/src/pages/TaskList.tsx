@@ -76,7 +76,7 @@ export default function TaskList() {
         <Button variant="primary" onClick={() => setParam({ new: "1" })}><Plus className="size-4" />New task</Button>
       </div>
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        <div className="flex gap-1 overflow-x-auto">{SCOPES.map(([k, l]) => <button key={k} onClick={() => setParam({ scope: k })} className={cx("whitespace-nowrap rounded-lg px-3 py-1.5 text-sm", scope === k ? "bg-surface2 text-ink" : "text-muted hover:text-ink")}>{l}</button>)}</div>
+        <div className="flex gap-1 overflow-x-auto">{SCOPES.map(([k, l]) => <button key={k} onClick={() => setParam({ scope: k })} className={cx("tab-pill whitespace-nowrap rounded-lg px-3 py-1.5 text-sm", scope === k ? "tab-pill-active text-ink" : "text-muted hover:text-ink")}>{l}</button>)}</div>
         <Select aria-label="Assignee" className="ml-auto" value={assignee} onChange={(e) => setParam({ assigned: e.target.value || null })}><option value="">Anyone</option>{members.map((m) => <option key={m.id} value={m.id}>{m.full_name}</option>)}</Select>
         <div className="flex rounded-lg border border-line p-0.5">{([["table", ListTodo, "Table"], ["board", KanbanSquare, "Board"], ["calendar", CalendarDays, "Calendar"]] as const).map(([k, I, l]) => <button key={k} aria-label={`${l} view`} title={l} onClick={() => setParam({ view: k })} className={cx("grid size-8 place-items-center rounded-md", view === k ? "bg-surface2 text-ink" : "text-muted hover:text-ink")}><I className="size-4" /></button>)}</div>
       </div>

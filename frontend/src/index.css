@@ -501,8 +501,184 @@ main .grid.place-items-center.px-6.py-14 {
 /* Shared polish: one hue for depth, one fade for overlays, and reliable keyboard focus. */
 .lifeops-overlay { background: var(--overlay); backdrop-filter: blur(10px); animation: lifeops-fade-in var(--motion-base) var(--ease-standard) both; }
 @keyframes lifeops-fade-in { from { opacity: 0; } to { opacity: 1; } }
+.lifeops-menu-enter { animation: lifeops-menu-enter 150ms var(--ease-standard) both; }
+@keyframes lifeops-menu-enter {
+  from { opacity: 0; transform: translateY(-4px) scale(.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.lifeops-menu-enter-above { animation-name: lifeops-menu-enter-above; }
+@keyframes lifeops-menu-enter-above {
+  from { opacity: 0; transform: translateY(4px) scale(.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
 button, a, input, select, textarea { transition-timing-function: var(--ease-standard); }
 main input:focus, main select:focus, main textarea:focus { border-color: var(--focus) !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 17%, transparent); }
 main input:focus-visible, main select:focus-visible, main textarea:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--focus) !important; outline-offset: 2px; }
 button, a { white-space: nowrap; }
 @media (max-width: 640px) { .min-w-48 { min-width: 0; } }
+
+/* -------------------------------------------------------------------------- */
+/* Small interaction primitives                                                */
+/* -------------------------------------------------------------------------- */
+
+.lifeops-button {
+  position: relative;
+  isolation: isolate;
+  transform: translate3d(var(--button-magnetic-x, 0px), var(--button-magnetic-y, 0px), 0);
+  transition: transform var(--motion-fast) var(--ease-standard),
+              border-color var(--motion-fast) var(--ease-standard),
+              background-color var(--motion-fast) var(--ease-standard),
+              box-shadow var(--motion-fast) var(--ease-standard);
+}
+
+/* The glow is painted inside the button, so hover never changes its layout. */
+.lifeops-button::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(circle at var(--button-pointer-x, 50%) var(--button-pointer-y, 50%),
+    color-mix(in srgb, var(--accent) 18%, transparent), transparent 58%);
+  content: "";
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--motion-fast) var(--ease-standard);
+}
+.lifeops-button:hover:not(:disabled) {
+  transform: translate3d(var(--button-magnetic-x, 0px), calc(var(--button-magnetic-y, 0px) - 1px), 0);
+}
+.lifeops-button:hover:not(:disabled)::before {
+  opacity: 1;
+}
+.lifeops-button:active:not(:disabled) {
+  transform: translate3d(var(--button-magnetic-x, 0px), var(--button-magnetic-y, 0px), 0) scale(.985);
+}
+
+.lifeops-hold-delete {
+  min-height: 2.25rem;
+  border: 1px solid color-mix(in srgb, var(--danger) 55%, var(--line));
+  border-radius: var(--radius-md);
+  background: var(--danger-soft);
+  color: var(--danger);
+  padding: .5rem .875rem;
+  font-size: .875rem;
+  font-weight: 500;
+  transition: background-color var(--motion-fast) var(--ease-standard),
+              border-color var(--motion-fast) var(--ease-standard),
+              transform var(--motion-fast) var(--ease-standard);
+}
+.lifeops-hold-delete::before {
+  position: absolute;
+  inset: 0;
+  width: var(--hold-progress, 0%);
+  background: color-mix(in srgb, var(--danger) 24%, transparent);
+  content: "";
+  pointer-events: none;
+  transition: width 16ms linear;
+}
+.lifeops-hold-delete:hover:not(:disabled) {
+  border-color: var(--danger);
+  background: color-mix(in srgb, var(--danger-soft) 80%, var(--surface-2));
+}
+.lifeops-hold-delete:active:not(:disabled),
+.lifeops-hold-delete[data-holding="true"] {
+  transform: scale(.985);
+}
+.lifeops-hold-delete:disabled {
+  cursor: not-allowed;
+  opacity: .5;
+}
+
+/* Skeleton keeps the eventual content geometry while it is loading. */
+.lifeops-skeleton {
+  min-height: .75rem;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(100deg, var(--surface-2) 25%, var(--surface-3) 42%, var(--surface-2) 60%);
+  background-size: 220% 100%;
+  animation: lifeops-skeleton-shimmer 1.35s var(--ease-standard) infinite;
+}
+.lifeops-skeleton--text { width: 100%; height: 1em; }
+.lifeops-skeleton--circular { width: 2.5rem; height: 2.5rem; border-radius: 50%; }
+.lifeops-skeleton--rectangular { min-height: 5rem; }
+@keyframes lifeops-skeleton-shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+
+/* Use this on a tab-list container; the active pill glides instead of popping. */
+.tab-pill,
+.lifeops-tab-pill {
+  position: relative;
+  isolation: isolate;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  transition: color var(--motion-fast) var(--ease-standard),
+              background-color var(--motion-fast) var(--ease-standard),
+              border-color var(--motion-fast) var(--ease-standard),
+              transform var(--motion-fast) var(--ease-standard);
+}
+.tab-pill::before,
+.lifeops-tab-pill::before {
+  position: absolute;
+  z-index: -1;
+  inset: 2px;
+  border-radius: inherit;
+  background: var(--surface-2);
+  content: "";
+  opacity: 0;
+  transform: scaleX(.82);
+  transition: opacity var(--motion-base) var(--ease-standard),
+              transform var(--motion-base) var(--ease-standard);
+}
+.tab-pill[aria-selected="true"],
+.tab-pill[aria-current="page"],
+.lifeops-tab-pill[aria-selected="true"],
+.lifeops-tab-pill[aria-current="page"],
+.tab-pill.is-active,
+.lifeops-tab-pill.is-active {
+  color: var(--text);
+}
+.tab-pill[aria-selected="true"]::before,
+.tab-pill[aria-current="page"]::before,
+.lifeops-tab-pill[aria-selected="true"]::before,
+.lifeops-tab-pill[aria-current="page"]::before,
+.tab-pill.is-active::before,
+.lifeops-tab-pill.is-active::before {
+  opacity: 1;
+  transform: scaleX(1);
+}
+.tab-pill:hover:not(:disabled),
+.lifeops-tab-pill:hover:not(:disabled) { color: var(--text); }
+.tab-pill:active:not(:disabled),
+.lifeops-tab-pill:active:not(:disabled) { transform: scale(.96); }
+
+@media (prefers-reduced-motion: reduce) {
+  .lifeops-button,
+  .lifeops-hold-delete,
+  .tab-pill,
+  .lifeops-tab-pill,
+  .lifeops-skeleton {
+    animation: none;
+    transition: none;
+  }
+}
+
+
+/* Interaction layer: restrained, purposeful motion. */
+.lifeops-button { position: relative; isolation: isolate; overflow: hidden; transform: translate3d(0, 0, 0); }
+.lifeops-button::before { content: ""; position: absolute; z-index: -1; left: var(--button-pointer-x, 50%); top: var(--button-pointer-y, 50%); width: 140%; aspect-ratio: 1; border-radius: 50%; background: color-mix(in srgb, var(--accent) 22%, transparent); transform: translate(-50%, -50%) scale(0); opacity: 0; transition: transform 320ms var(--ease-standard), opacity 220ms var(--ease-standard); pointer-events: none; }
+.lifeops-button:hover::before { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+.lifeops-button:active { transform: translateY(1px) scale(.985); }
+.lifeops-hold-delete { min-height: 36px; border: 1px solid color-mix(in srgb, var(--danger) 55%, var(--line)); border-radius: var(--radius-md); padding: .5rem .75rem; color: var(--danger); background: color-mix(in srgb, var(--danger) 8%, var(--surface)); white-space: nowrap; }
+.lifeops-hold-delete::before { content: ""; position: absolute; inset: 0; width: var(--hold-progress, 0%); background: color-mix(in srgb, var(--danger) 20%, transparent); transition: width 16ms linear; }
+.lifeops-hold-delete:hover { background: color-mix(in srgb, var(--danger) 13%, var(--surface)); }
+.lifeops-skeleton { border-radius: var(--radius-sm); background: linear-gradient(100deg, var(--surface-2) 25%, var(--surface-3) 37%, var(--surface-2) 63%); background-size: 400% 100%; animation: lifeops-skeleton-shimmer 1.35s var(--ease-standard) infinite; }
+@keyframes lifeops-skeleton-shimmer { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
+.tab-pill { position: relative; border: 1px solid transparent; transition: color var(--motion-base) var(--ease-standard), background-color var(--motion-base) var(--ease-standard), border-color var(--motion-base) var(--ease-standard), transform var(--motion-fast) var(--ease-standard); }
+.tab-pill-active { border-color: var(--line); background: var(--surface-2); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text) 8%, transparent); }
+.tab-pill:active, .toggle-squash:active { transform: scale(.97); }
+input[type="checkbox"] { transition: transform var(--motion-fast) var(--ease-standard), accent-color var(--motion-fast) var(--ease-standard); }
+input[type="checkbox"]:active { transform: scale(.9, .82); }
+.velocity-tilt { transition: transform var(--motion-base) var(--ease-standard), border-color var(--motion-base) var(--ease-standard), box-shadow var(--motion-base) var(--ease-standard); transform: perspective(900px) rotateX(0deg) rotateY(0deg) translateY(0); transform-style: preserve-3d; }
+.velocity-tilt:hover { transform: perspective(900px) rotateX(.6deg) rotateY(-.6deg) translateY(-2px); box-shadow: var(--shadow-md); }
+@media (prefers-reduced-motion: reduce) { .lifeops-skeleton { animation: none; } .velocity-tilt, .lifeops-button { transition: none; } }

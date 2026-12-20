@@ -6,7 +6,7 @@ import { api, ApiError } from "../lib/api";
 import { FREQ_LABEL, MRecord, Schedule, ScheduleBadge, fmtDate } from "../lib/household";
 import { PriorityBadge, TimelineItem, fmt } from "../lib/incidents";
 import { TaskStateBadge } from "../lib/tasks";
-import { Avatar, Button, Card, EmptyState, ErrorNote, Modal, Spinner } from "../components/ui";
+import { Avatar, Button, Card, EmptyState, ErrorNote, HoldToDelete, Modal, Spinner } from "../components/ui";
 import ScheduleForm from "../components/ScheduleForm";
 
 const Row = ({ label, children }: { label: string; children: ReactNode }) => <div className="flex items-start justify-between gap-4 py-2 text-sm"><dt className="text-muted">{label}</dt><dd className="text-right">{children}</dd></div>;
@@ -33,7 +33,7 @@ export default function MaintenanceDetail() {
       <Link to="/maintenance" className="mb-4 inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink"><ArrowLeft className="size-4" />Maintenance</Link>
       <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
         <div><div className="flex flex-wrap items-center gap-3"><span className="font-mono text-sm text-muted">{s.number}</span><ScheduleBadge s={s.status} /><PriorityBadge p={s.priority} /></div><h1 className="mt-2 text-xl font-semibold tracking-tight">{s.name}</h1><p className="mt-1 text-sm text-muted">{FREQ_LABEL(s.frequency, s.interval)}{s.asset && <> · <Link className="text-accent hover:underline" to={`/assets/${s.asset.number}`}>{s.asset.name}</Link></>}</p></div>
-        <div className="flex gap-2"><Button onClick={() => setEdit(true)}><Pencil className="size-4" />Edit</Button><Button onClick={() => window.confirm(`Delete ${s.number}?`) && del.mutate()}>Delete</Button></div>
+        <div className="flex gap-2"><Button onClick={() => setEdit(true)}><Pencil className="size-4" />Edit</Button><HoldToDelete disabled={del.isPending} onConfirm={() => del.mutate()}>Hold to delete</HoldToDelete></div>
       </div>
       {del.isError && <div className="mb-4"><ErrorNote message={(del.error as Error).message} /></div>}
       <div className="grid gap-6 lg:grid-cols-3">

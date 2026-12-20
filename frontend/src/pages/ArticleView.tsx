@@ -5,7 +5,7 @@ import { ArrowLeft, Copy, Download, Eye, EyeOff, KeyRound, Link2, Lock, Papercli
 import { api, apiUpload, ApiError, API_BASE } from "../lib/api";
 import { Article } from "../lib/household";
 import { Attach, fmt } from "../lib/incidents";
-import { Button, Card, EmptyState, ErrorNote, Spinner } from "../components/ui";
+import { Button, Card, EmptyState, ErrorNote, HoldToDelete, Spinner } from "../components/ui";
 import Markdown from "../components/Markdown";
 
 function SecretRow({ number, s, onChange }: { number: string; s: { id: string; label: string }; onChange: () => void }) {
@@ -64,7 +64,7 @@ export default function ArticleView() {
           <h1 className="mt-2 text-xl font-semibold tracking-tight">{a.title}</h1>
           <p className="mt-1 text-sm text-muted">{[a.category?.name, `Updated ${fmt(a.updated_at)}`, a.updated_by && `by ${a.updated_by.full_name}`].filter(Boolean).join(" · ")}</p>
           {a.tags.length > 0 && <div className="mt-2 flex flex-wrap gap-1.5">{a.tags.map((t) => <Link key={t} to={`/knowledge?tag=${t}`} className="rounded-full border border-line px-2.5 py-0.5 text-xs text-muted hover:text-ink">#{t}</Link>)}</div>}</div>
-        <div className="flex flex-wrap gap-2">{a.status === "draft" && <Button variant="primary" busy={publish.isPending} onClick={() => publish.mutate()}>Publish</Button>}<Button onClick={() => nav(`/knowledge/${a.number}/edit`)}><Pencil className="size-4" />Edit</Button><Button onClick={() => window.confirm(`Delete ${a.number}?`) && del.mutate()}>Delete</Button></div>
+        <div className="flex flex-wrap gap-2">{a.status === "draft" && <Button variant="primary" busy={publish.isPending} onClick={() => publish.mutate()}>Publish</Button>}<Button onClick={() => nav(`/knowledge/${a.number}/edit`)}><Pencil className="size-4" />Edit</Button><HoldToDelete disabled={del.isPending} onConfirm={() => del.mutate()}>Hold to delete</HoldToDelete></div>
       </div>
       {(del.isError || publish.isError) && <div className="mb-4"><ErrorNote message={((del.error ?? publish.error) as Error).message} /></div>}
       <div className="grid gap-6 lg:grid-cols-3">

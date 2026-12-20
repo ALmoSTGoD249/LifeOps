@@ -27,7 +27,7 @@ export default function Requests() {
     <div>
       <div className="flex items-start justify-between gap-3"><PageHeader title="Requests" subtitle="Track what has been asked for, who needs to approve it, and what is left to do." />
         <Link to="/catalog"><span className="inline-flex h-9 items-center gap-2 rounded-lg bg-accent px-3.5 text-sm font-medium text-accentfg"><ShoppingBag className="size-4" />Browse catalog</span></Link></div>
-      <div className="mb-4 flex gap-1 overflow-x-auto">{tabs.map(([k, l]) => <button key={k} onClick={() => set({ tab: k })} className={cx("whitespace-nowrap rounded-lg px-3 py-1.5 text-sm", tab === k ? "bg-surface2 text-ink" : "text-muted hover:text-ink")}>{l}</button>)}</div>
+      <div className="mb-4 flex gap-1 overflow-x-auto">{tabs.map(([k, l]) => <button key={k} onClick={() => set({ tab: k })} className={cx("tab-pill whitespace-nowrap rounded-lg px-3 py-1.5 text-sm", tab === k ? "tab-pill-active text-ink" : "text-muted hover:text-ink")}>{l}</button>)}</div>
 
       {isReq && (reqs.isError ? <ErrorNote message={(reqs.error as Error).message} /> : reqs.isLoading ? <div className="h-48"><Spinner /></div> : (
         <>

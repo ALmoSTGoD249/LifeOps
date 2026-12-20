@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+﻿import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bell, ChevronsLeft, ChevronsRight, LogOut, Monitor, Moon, MoreHorizontal, Plus, Search, Sun, User as UserIcon, Users, X } from "lucide-react";
@@ -20,11 +20,36 @@ function useOutside(onClose: () => void) {
 
 function Menu({ trigger, children, align = "right", wide = false }: { trigger: (toggle: () => void) => ReactNode; children: (close: () => void) => ReactNode; align?: "left" | "right"; wide?: boolean }) {
   const [open, setOpen] = useState(false);
+  const [placement, setPlacement] = useState<{ horizontal: "left" | "right"; vertical: "above" | "below" }>({ horizontal: align, vertical: "below" });
   const ref = useOutside(() => setOpen(false));
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [open]);
+
+  useLayoutEffect(() => {
+    if (!open || !menuRef.current || !ref.current) return;
+    const wrapper = ref.current.getBoundingClientRect();
+    const menu = menuRef.current.getBoundingClientRect();
+    const padding = 8;
+    const horizontal = align === "right"
+      ? wrapper.right - menu.width < padding ? "left" : "right"
+      : wrapper.left + menu.width > window.innerWidth - padding ? "right" : "left";
+    const belowTop = wrapper.bottom + padding;
+    const aboveTop = wrapper.top - padding - menu.height;
+    const vertical = belowTop + menu.height > window.innerHeight - padding && aboveTop >= padding ? "above" : "below";
+    setPlacement({ horizontal, vertical });
+  }, [align, open, ref]);
+
+  const origin = `${placement.vertical === "below" ? "top" : "bottom"} ${placement.horizontal}`;
   return (
     <div ref={ref} className="relative">
       {trigger(() => setOpen((o) => !o))}
-      {open && <div className={cx("absolute top-11 z-40 max-w-[calc(100vw-1rem)] overflow-hidden rounded-xl border border-line bg-surface p-1.5 shadow-2xl", wide ? "w-96" : "w-64", align === "right" ? "right-0" : "left-0")}>{children(() => setOpen(false))}</div>}
+      {open && <div ref={menuRef} style={{ transformOrigin: origin }} className={cx("lifeops-menu-enter absolute z-40 max-w-[calc(100vw-1rem)] overflow-hidden rounded-xl border border-line bg-surface p-1.5 shadow-2xl", placement.vertical === "above" && "lifeops-menu-enter-above", wide ? "w-96" : "w-64", placement.vertical === "below" ? "top-11" : "bottom-11", placement.horizontal === "right" ? "right-0" : "left-0")}>{children(() => setOpen(false))}</div>}
     </div>
   );
 }

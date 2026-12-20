@@ -58,7 +58,7 @@ export default function Catalog() {
       </div>
       <div className="mb-5 flex flex-wrap items-center gap-2">
         <div className="relative min-w-48 flex-1 sm:max-w-xs"><Search className="pointer-events-none absolute left-3 top-2.5 size-4 text-muted" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search services" className="h-9 w-full rounded-lg border border-line bg-surface pl-9 pr-3 text-sm focus:border-accent focus:outline-none" /></div>
-        <div className="flex gap-1 overflow-x-auto">{[{ id: "", name: "All" }, ...(cats.data ?? [])].map((c) => <button key={c.id} onClick={() => setParam("category", c.id || null)} className={cx("whitespace-nowrap rounded-lg px-3 py-1.5 text-sm", cat === c.id ? "bg-surface2 text-ink" : "text-muted hover:text-ink")}>{c.name}</button>)}</div>
+        <div className="flex gap-1 overflow-x-auto">{[{ id: "", name: "All" }, ...(cats.data ?? [])].map((c) => <button key={c.id} onClick={() => setParam("category", c.id || null)} className={cx("tab-pill whitespace-nowrap rounded-lg px-3 py-1.5 text-sm", cat === c.id ? "tab-pill-active text-ink" : "text-muted hover:text-ink")}>{c.name}</button>)}</div>
       </div>
       {items.isLoading ? <div className="h-48"><Spinner /></div> : items.isError ? <ErrorNote message={(items.error as Error).message} /> : !items.data?.length ? (
         <Card><EmptyState icon={ShoppingBag} title="No services found" text={q ? "Nothing matches your search." : "This category has no active services yet."} /></Card>
