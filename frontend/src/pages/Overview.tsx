@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Activity, AlertTriangle, ArrowRight, ArrowUpRight, CheckSquare, ClipboardList, Clock3, Plus, Users, Wrench } from "lucide-react";
 import { api, type User } from "../lib/api";
 import { useAuth } from "../lib/auth";
-import { Avatar, Card, EmptyState, ErrorNote, Skeleton } from "../components/ui";
+import { Avatar, Card, EmptyState, ErrorNote, RollNumber, Skeleton } from "../components/ui";
 import { fmt } from "../lib/incidents";
 
 type Summary = { open_incidents: number; my_incidents: number; active_tasks: number; my_tasks: number; overdue_tasks: number; pending_requests: number; approvals_waiting: number; confirmations_waiting: number; maintenance_due: number; maintenance_overdue: number };
@@ -101,7 +101,7 @@ export default function Overview() {
             return (
             <Link key={item.key} to={item.to} style={{ animationDelay: `${index * 70}ms` }} className={`velocity-tilt group rounded-xl border bg-surface p-4 transition-[transform,box-shadow,border-color,background-color] duration-300 hover:-translate-y-0.5 hover:border-accent/40 hover:bg-surface2/70 motion-safe:animate-[lifeops-fade-in_420ms_var(--ease-standard)_both] ${urgent ? "border-danger/55 bg-danger/[0.035] shadow-[0_8px_24px_-18px_var(--danger)]" : "border-line"}`}>
               <div className="flex items-center justify-between"><span className={`grid size-8 place-items-center rounded-lg bg-surface2 ${urgent ? "bg-danger/10" : ""} ${item.tone}`}><item.icon className="size-4" /></span><ArrowUpRight className="size-4 text-muted/60 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent" /></div>
-              {summary.isLoading ? <Skeleton className="mt-4 h-7 w-12" /> : <p key={`${item.key}-${count}`} className={`mt-4 font-mono text-[1.7rem] font-semibold leading-none tracking-tight tabular-nums motion-safe:animate-[lifeops-fade-in_420ms_var(--ease-standard)_both] ${urgent ? "text-danger" : ""}`}>{count}</p>}
+               {summary.isLoading ? <Skeleton className="mt-4 h-7 w-12" /> : <p className={`mt-4 font-mono text-[1.7rem] font-semibold leading-none tracking-tight tabular-nums ${urgent ? "text-danger" : ""}`}>{summary.isError ? "—" : <RollNumber value={count} />}</p>}
               <p className="mt-2 text-sm font-medium">{item.label}</p><p className="mt-0.5 text-xs text-muted">{item.detail}</p>
             </Link>
             );
@@ -118,7 +118,7 @@ export default function Overview() {
                 { key: "active_tasks" as const, label: "Active tasks", detail: "Currently in progress", icon: CheckSquare, to: "/tasks?scope=all", tone: "text-accent" },
                 { key: "my_tasks" as const, label: "My active tasks", detail: "Assigned to you", icon: CheckSquare, to: "/my-work", tone: "text-accent" },
                 { key: "pending_requests" as const, label: "Pending requests", detail: "Awaiting progress", icon: ClipboardList, to: "/requests?tab=all", tone: "text-[var(--info)]" },
-              ].map((item, index) => <Link key={item.key} to={item.to} style={{ animationDelay: `${index * 70 + 180}ms` }} className="velocity-tilt group flex items-center gap-3 rounded-xl border border-line bg-surface p-4 transition-[transform,border-color,background-color] duration-300 hover:-translate-y-0.5 hover:border-accent/40 hover:bg-surface2/70 motion-safe:animate-[lifeops-fade-in_420ms_var(--ease-standard)_both]"><span className={`grid size-9 place-items-center rounded-lg bg-surface2 ${item.tone}`}><item.icon className="size-[17px]" /></span><span className="min-w-0 flex-1">{summary.isLoading ? <Skeleton className="mb-1 h-6 w-10" /> : <span key={`${item.key}-${value(item.key)}`} className="block font-mono text-xl font-semibold tabular-nums motion-safe:animate-[lifeops-fade-in_420ms_var(--ease-standard)_both]">{value(item.key)}</span>}<span className="block text-sm font-medium">{item.label}</span><span className="mt-0.5 block text-xs text-muted">{item.detail}</span></span><ArrowUpRight className="size-4 text-muted/60 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent" /></Link>)}
+               ].map((item, index) => <Link key={item.key} to={item.to} style={{ animationDelay: `${index * 70 + 180}ms` }} className="velocity-tilt group flex items-center gap-3 rounded-xl border border-line bg-surface p-4 transition-[transform,border-color,background-color] duration-300 hover:-translate-y-0.5 hover:border-accent/40 hover:bg-surface2/70 motion-safe:animate-[lifeops-fade-in_420ms_var(--ease-standard)_both]"><span className={`grid size-9 place-items-center rounded-lg bg-surface2 ${item.tone}`}><item.icon className="size-[17px]" /></span><span className="min-w-0 flex-1">{summary.isLoading ? <Skeleton className="mb-1 h-6 w-10" /> : <span className="block font-mono text-xl font-semibold tabular-nums">{summary.isError ? "—" : <RollNumber value={value(item.key)} />}</span>}<span className="block text-sm font-medium">{item.label}</span><span className="mt-0.5 block text-xs text-muted">{item.detail}</span></span><ArrowUpRight className="size-4 text-muted/60 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent" /></Link>)}
             </div>
           </section>
 
@@ -140,7 +140,7 @@ export default function Overview() {
         <aside className="space-y-5 xl:col-span-4">
           <section aria-label="Upcoming">
           <Card title="Upcoming" action={<Link to="/maintenance" className="text-xs font-medium text-muted hover:text-accent">Open schedule</Link>}>
-            <div className="space-y-3 text-sm"><div className="flex items-center justify-between"><span className="text-muted">Maintenance due</span>{summary.isLoading ? <Skeleton className="h-4 w-8" /> : <span className="font-mono">{value("maintenance_due")}</span>}</div><div className="flex items-center justify-between"><span className="text-muted">Confirmations waiting</span>{summary.isLoading ? <Skeleton className="h-4 w-8" /> : <span className="font-mono">{value("confirmations_waiting")}</span>}</div></div>
+             <div className="space-y-3 text-sm"><div className="flex items-center justify-between"><span className="text-muted">Maintenance due</span>{summary.isLoading ? <Skeleton className="h-4 w-8" /> : summary.isError ? <span className="font-mono">—</span> : <span className="font-mono"><RollNumber value={value("maintenance_due")} /></span>}</div><div className="flex items-center justify-between"><span className="text-muted">Confirmations waiting</span>{summary.isLoading ? <Skeleton className="h-4 w-8" /> : summary.isError ? <span className="font-mono">—</span> : <span className="font-mono"><RollNumber value={value("confirmations_waiting")} /></span>}</div></div>
           </Card>
           </section>
           <section aria-label="Resources">
@@ -150,8 +150,8 @@ export default function Overview() {
           </section>
            <Card title="My work" action={<Link to="/my-work" className="text-xs font-medium text-muted hover:text-accent">Open</Link>}>
              <ul className="space-y-3 text-sm">
-               <li className="flex items-center justify-between"><span className="text-muted">My open incidents</span>{summary.isLoading ? <Skeleton className="h-4 w-8" /> : <span className="font-mono">{value("my_incidents")}</span>}</li>
-               <li className="flex items-center justify-between"><span className="text-muted">My active tasks</span>{summary.isLoading ? <Skeleton className="h-4 w-8" /> : <span className="font-mono">{value("my_tasks")}</span>}</li>
+                <li className="flex items-center justify-between"><span className="text-muted">My open incidents</span>{summary.isLoading ? <Skeleton className="h-4 w-8" /> : summary.isError ? <span className="font-mono">—</span> : <span className="font-mono"><RollNumber value={value("my_incidents")} /></span>}</li>
+                <li className="flex items-center justify-between"><span className="text-muted">My active tasks</span>{summary.isLoading ? <Skeleton className="h-4 w-8" /> : summary.isError ? <span className="font-mono">—</span> : <span className="font-mono"><RollNumber value={value("my_tasks")} /></span>}</li>
              </ul>
            </Card>
            <Card title="Household" action={<span className="inline-flex items-center gap-1 text-xs text-muted"><Users className="size-3.5" /> {members.isLoading ? <Skeleton className="h-3 w-5" /> : members.data?.length ?? "—"}</span>}>

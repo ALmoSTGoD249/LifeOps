@@ -47,6 +47,9 @@ export default function TaskDetailPage() {
   const [uploadErr, setUploadErr] = useState("");
   const file = useRef<HTMLInputElement>(null);
   const notice = useRef<HTMLDivElement>(null);
+  const successNotice = useRef<HTMLDivElement>(null);
+  const noticeAnimation = useRef<Animation | null>(null);
+  const successAnimation = useRef<Animation | null>(null);
   const base = ["task", number];
 
   const task = useQuery({ queryKey: base, queryFn: () => api<TaskDetail>(`/tasks/${number}`) });
@@ -56,9 +59,27 @@ export default function TaskDetailPage() {
   const fail = (e: unknown) => { setSuccess(""); setMsg(e instanceof Error ? e.message : "Something went wrong"); };
   const ok = (label = "Saved") => { setMsg(""); setSuccess(label); refresh(); };
   useEffect(() => {
-    if (!msg || !notice.current) return;
-    notice.current.animate([{ transform: "translateX(0)" }, { transform: "translateX(-4px)" }, { transform: "translateX(4px)" }, { transform: "translateX(0)" }], { duration: 260, easing: "ease-out" });
+    noticeAnimation.current?.cancel();
+    noticeAnimation.current = null;
+    if (!msg || !notice.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const animation = notice.current.animate(
+      [{ transform: "translateX(0)" }, { transform: "translateX(-3px)" }, { transform: "translateX(3px)" }, { transform: "translateX(0)" }],
+      { duration: 180, easing: "ease-out", fill: "both" },
+    );
+    noticeAnimation.current = animation;
+    return () => animation.cancel();
   }, [msg]);
+  useEffect(() => {
+    successAnimation.current?.cancel();
+    successAnimation.current = null;
+    if (!success || !successNotice.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const animation = successNotice.current.animate(
+      [{ opacity: 0, transform: "translateY(-3px)" }, { opacity: 1, transform: "translateY(0)" }],
+      { duration: 160, easing: "ease-out", fill: "both" },
+    );
+    successAnimation.current = animation;
+    return () => animation.cancel();
+  }, [success]);
 
   const patch = useMutation({ mutationFn: (b: object) => api(`/tasks/${number}`, { method: "PATCH", body: b }), onSuccess: () => { setEdit(false); ok(); }, onError: fail });
   const move = useMutation({
@@ -102,7 +123,7 @@ export default function TaskDetailPage() {
         <div className="flex flex-wrap gap-2">{!done && <Button onClick={() => setEdit(true)}><Pencil className="size-4" />Edit</Button>}{actions.map(([to, label, primary]) => <Button key={to} variant={primary ? "primary" : "subtle"} busy={move.isPending} onClick={() => go(to)}>{label}</Button>)}</div>
       </div>
       {msg && <div ref={notice} className="mb-4"><ErrorNote message={msg} /></div>}
-      {success && <div className="mb-4 flex items-center gap-2 rounded-lg border border-[var(--success)]/35 bg-[var(--success)]/10 px-3 py-2 text-sm text-[var(--success)] transition-all duration-200"><Check className="size-4" /><span className="transition-opacity duration-200">{success}</span></div>}
+       {success && <div ref={successNotice} className="mb-4 flex items-center gap-2 rounded-lg border border-[var(--success)]/35 bg-[var(--success)]/10 px-3 py-2 text-sm text-[var(--success)]"><Check className="size-4" /><span>{success}</span></div>}
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">

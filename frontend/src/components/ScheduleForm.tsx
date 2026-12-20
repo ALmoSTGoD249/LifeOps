@@ -17,9 +17,17 @@ export default function ScheduleForm({ initial, presetAsset, busy, error, submit
   const nameErr = touched && v.name.trim().length < 2 ? "Enter at least 2 characters" : undefined;
   const dueErr = touched && !v.due ? "Choose when it is next due" : undefined;
   const errorRef = useRef<HTMLFormElement>(null);
+  const errorAnimation = useRef<Animation | null>(null);
   useEffect(() => {
-    if ((!nameErr && !dueErr) || !errorRef.current) return;
-    errorRef.current.animate([{ transform: "translateX(0)" }, { transform: "translateX(-4px)" }, { transform: "translateX(4px)" }, { transform: "translateX(0)" }], { duration: 260, easing: "ease-out" });
+    errorAnimation.current?.cancel();
+    errorAnimation.current = null;
+    if ((!nameErr && !dueErr) || !errorRef.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const animation = errorRef.current.animate(
+      [{ transform: "translateX(0)" }, { transform: "translateX(-3px)" }, { transform: "translateX(3px)" }, { transform: "translateX(0)" }],
+      { duration: 180, easing: "ease-out", fill: "both" },
+    );
+    errorAnimation.current = animation;
+    return () => animation.cancel();
   }, [nameErr, dueErr]);
   const submit = (e: FormEvent) => {
     e.preventDefault(); setTouched(true);

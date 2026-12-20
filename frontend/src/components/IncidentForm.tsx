@@ -33,9 +33,17 @@ export default function IncidentForm({ initial, submitLabel, busy, error, onSubm
   const set = <K extends keyof IncidentValues>(k: K, val: IncidentValues[K]) => setV((p) => ({ ...p, [k]: val }));
   const shortErr = touched && v.short_description.trim().length < 3 ? "Enter at least 3 characters" : undefined;
   const errorRef = useRef<HTMLDivElement>(null);
+  const errorAnimation = useRef<Animation | null>(null);
   useEffect(() => {
-    if (!shortErr || !errorRef.current) return;
-    errorRef.current.animate([{ transform: "translateX(0)" }, { transform: "translateX(-4px)" }, { transform: "translateX(4px)" }, { transform: "translateX(0)" }], { duration: 260, easing: "ease-out" });
+    errorAnimation.current?.cancel();
+    errorAnimation.current = null;
+    if (!shortErr || !errorRef.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const animation = errorRef.current.animate(
+      [{ transform: "translateX(0)" }, { transform: "translateX(-3px)" }, { transform: "translateX(3px)" }, { transform: "translateX(0)" }],
+      { duration: 180, easing: "ease-out", fill: "both" },
+    );
+    errorAnimation.current = animation;
+    return () => animation.cancel();
   }, [shortErr]);
 
   function submit(e: FormEvent) { e.preventDefault(); setTouched(true); if (v.short_description.trim().length >= 3) onSubmit(v); }

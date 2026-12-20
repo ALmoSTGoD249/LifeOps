@@ -6,7 +6,7 @@ import { Loader2, X, type LucideIcon } from "lucide-react";
 export function cx(...c: (string | false | undefined | null)[]) { return c.filter(Boolean).join(" "); }
 
 type BtnProps = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "ghost" | "subtle"; busy?: boolean };
-export function Button({ variant = "subtle", busy, className, children, disabled, style, onPointerMove, onPointerLeave, ...p }: BtnProps) {
+export function Button({ variant = "subtle", busy, className, children, disabled, style, onPointerMove, onPointerLeave, onPointerDown, onPointerUp, onPointerCancel, ...p }: BtnProps) {
   const v = {
     primary: "bg-accent text-accentfg hover:opacity-90",
     subtle: "bg-surface2 text-ink border border-line hover:border-muted/60",
@@ -27,14 +27,29 @@ export function Button({ variant = "subtle", busy, className, children, disabled
         e.currentTarget.style.setProperty("--button-magnetic-y", `${(e.clientY - rect.top - rect.height / 2) * .04}px`);
         onPointerMove?.(e);
       }}
+      onPointerDown={(e) => {
+        if (!e.currentTarget.disabled && (e.pointerType !== "mouse" || e.button === 0)) {
+          e.currentTarget.dataset.pointerPressed = "true";
+        }
+        onPointerDown?.(e);
+      }}
+      onPointerUp={(e) => {
+        delete e.currentTarget.dataset.pointerPressed;
+        onPointerUp?.(e);
+      }}
+      onPointerCancel={(e) => {
+        delete e.currentTarget.dataset.pointerPressed;
+        onPointerCancel?.(e);
+      }}
       onPointerLeave={(e) => {
+        delete e.currentTarget.dataset.pointerPressed;
         e.currentTarget.style.removeProperty("--button-pointer-x");
         e.currentTarget.style.removeProperty("--button-pointer-y");
         e.currentTarget.style.removeProperty("--button-magnetic-x");
         e.currentTarget.style.removeProperty("--button-magnetic-y");
         onPointerLeave?.(e);
       }}
-      className={cx("lifeops-button touch-manipulation select-none inline-flex h-9 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-3.5 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent active:scale-[.985] disabled:pointer-events-none disabled:opacity-50", v, className)}
+      className={cx("lifeops-button touch-manipulation select-none inline-flex min-h-10 min-w-10 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-3.5 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:pointer-events-none disabled:opacity-50", v, className)}
     >
       {busy && <Loader2 aria-hidden="true" className="size-4 motion-safe:animate-spin" />}{children}
     </button>
@@ -190,6 +205,45 @@ export function NumberPopIn({ value, className }: { value: ReactNode; className?
   return <span key={String(value)} className={cx("lifeops-number-pop", className)}>{value}</span>;
 }
 
+/**
+ * Rolls only when a settled value changes. Keeping the previous and next
+ * values in the viewport avoids the distracting scale-from-zero treatment
+ * used by the older number pop primitive.
+ */
+export function RollNumber({ value, className }: { value: number | string; className?: string }) {
+  const next = String(value);
+  const [shown, setShown] = useState(next);
+  const [incoming, setIncoming] = useState(next);
+  const [rolling, setRolling] = useState(false);
+  const frame = useRef<number | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    if (next === shown) return;
+    if (frame.current !== null) cancelAnimationFrame(frame.current);
+    if (timer.current !== null) clearTimeout(timer.current);
+    setIncoming(next);
+    setRolling(false);
+    frame.current = requestAnimationFrame(() => setRolling(true));
+    timer.current = setTimeout(() => {
+      setShown(next);
+      setIncoming(next);
+      setRolling(false);
+    }, 280);
+    return () => {
+      if (frame.current !== null) cancelAnimationFrame(frame.current);
+      if (timer.current !== null) clearTimeout(timer.current);
+    };
+  }, [next, shown]);
+
+  return (
+    <span aria-label={next} className={cx("relative inline-block overflow-hidden align-bottom", className)}>
+      <span aria-hidden="true" className={cx("block transition-transform duration-250 ease-out motion-reduce:transition-none", rolling ? "-translate-y-full" : "translate-y-0")}>{shown}</span>
+      <span aria-hidden="true" className={cx("absolute inset-x-0 top-0 block transition-transform duration-250 ease-out motion-reduce:transition-none", rolling ? "translate-y-0" : "translate-y-full")}>{incoming}</span>
+    </span>
+  );
+}
+
 export function TextSwap({ children, alternate, active = false, className }: { children: ReactNode; alternate: ReactNode; active?: boolean; className?: string }) {
   return <span className={cx("lifeops-text-swap", active && "is-active", className)}><span>{children}</span><span aria-hidden={!active}>{alternate}</span></span>;
 }
@@ -216,7 +270,7 @@ export function AvatarGroupHover({ avatars, max = 5, className }: { avatars: { n
 }
 
 export function CardStack({ cards, className }: { cards: ReactNode[]; className?: string }) {
-  return <div className={cx("lifeops-card-stack", className)}>{cards.map((card, i) => <div key={i} style={{ "--stack-i": i } as CSSProperties}>{card}</div>)}</div>;
+  return <div className={cx("lifeops-card-stack", className)}>{cards.map((card, i) => <div key={i} style={{ "--stack-i": i, "--stagger-index": i } as CSSProperties}>{card}</div>)}</div>;
 }
 
 export function ErrorShake({ children, shake = false, className }: { children: ReactNode; shake?: boolean; className?: string }) {

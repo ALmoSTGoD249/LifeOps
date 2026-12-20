@@ -67,6 +67,9 @@ export default function IncidentDetail() {
   const [success, setSuccess] = useState("");
   const file = useRef<HTMLInputElement>(null);
   const notice = useRef<HTMLDivElement>(null);
+  const successNotice = useRef<HTMLDivElement>(null);
+  const noticeAnimation = useRef<Animation | null>(null);
+  const successAnimation = useRef<Animation | null>(null);
 
   const inc = useQuery({ queryKey: ["incident", number], queryFn: () => api<Incident>(`/incidents/${number}`) });
   const tl = useQuery({ queryKey: ["incident", number, "activity"], queryFn: () => api<TimelineItem[]>(`/incidents/${number}/activity`) });
@@ -85,10 +88,28 @@ export default function IncidentDetail() {
     onSuccess: () => { setUploadErr(""); refresh(); }, onError: (e) => setUploadErr(e instanceof Error ? e.message : "Upload failed"),
   });
   useEffect(() => {
+    noticeAnimation.current?.cancel();
+    noticeAnimation.current = null;
     const error = patch.error ?? move.error ?? comment.error;
-    if (!error || !notice.current) return;
-    notice.current.animate([{ transform: "translateX(0)" }, { transform: "translateX(-4px)" }, { transform: "translateX(4px)" }, { transform: "translateX(0)" }], { duration: 260, easing: "ease-out" });
+    if (!error || !notice.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const animation = notice.current.animate(
+      [{ transform: "translateX(0)" }, { transform: "translateX(-3px)" }, { transform: "translateX(3px)" }, { transform: "translateX(0)" }],
+      { duration: 180, easing: "ease-out", fill: "both" },
+    );
+    noticeAnimation.current = animation;
+    return () => animation.cancel();
   }, [patch.error, move.error, comment.error]);
+  useEffect(() => {
+    successAnimation.current?.cancel();
+    successAnimation.current = null;
+    if (!success || !successNotice.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const animation = successNotice.current.animate(
+      [{ opacity: 0, transform: "translateY(-3px)" }, { opacity: 1, transform: "translateY(0)" }],
+      { duration: 160, easing: "ease-out", fill: "both" },
+    );
+    successAnimation.current = animation;
+    return () => animation.cancel();
+  }, [success]);
 
   if (inc.isLoading) return <div className="h-64"><Spinner /></div>;
   if (inc.isError) {
@@ -120,7 +141,7 @@ export default function IncidentDetail() {
         </div>
       </div>
        {move.isError && !modal && <div ref={notice} className="mb-4"><ErrorNote message={(move.error as Error).message} /></div>}
-       {success && <div className="mb-4 flex items-center gap-2 rounded-lg border border-[var(--success)]/35 bg-[var(--success)]/10 px-3 py-2 text-sm text-[var(--success)] transition-all duration-200"><Check className="size-4" /><span className="transition-opacity duration-200">{success}</span></div>}
+       {success && <div ref={successNotice} className="mb-4 flex items-center gap-2 rounded-lg border border-[var(--success)]/35 bg-[var(--success)]/10 px-3 py-2 text-sm text-[var(--success)]"><Check className="size-4" /><span>{success}</span></div>}
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">

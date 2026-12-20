@@ -78,6 +78,8 @@
   --ease-standard: cubic-bezier(.2, .7, .2, 1);
   --ease-enter: cubic-bezier(.16, 1, .3, 1);
   --ease-exit: cubic-bezier(.4, 0, 1, 1);
+  --ease-move: cubic-bezier(.45, 0, .2, 1);
+  --ease-in-out: cubic-bezier(.65, 0, .35, 1);
 }
 
 [data-theme="light"] {
@@ -800,7 +802,7 @@ button, a { white-space: nowrap; }
 
 /* Interaction layer: restrained, purposeful motion. */
 .lifeops-button { position: relative; isolation: isolate; overflow: hidden; transform: translate3d(0, 0, 0); }
-.lifeops-button::before { content: ""; position: absolute; z-index: -1; left: var(--button-pointer-x, 50%); top: var(--button-pointer-y, 50%); width: 140%; aspect-ratio: 1; border-radius: 50%; background: color-mix(in srgb, var(--accent) 22%, transparent); transform: translate(-50%, -50%) scale(0); opacity: 0; transition: transform 320ms var(--ease-standard), opacity 220ms var(--ease-standard); pointer-events: none; }
+.lifeops-button::before { content: ""; position: absolute; z-index: -1; left: var(--button-pointer-x, 50%); top: var(--button-pointer-y, 50%); width: 140%; aspect-ratio: 1; border-radius: 50%; background: color-mix(in srgb, var(--accent) 22%, transparent); transform: translate(-50%, -50%) scale(.02); opacity: 0; transition: transform 320ms var(--ease-standard), opacity 220ms var(--ease-standard); pointer-events: none; }
 .lifeops-button:hover::before { transform: translate(-50%, -50%) scale(1); opacity: 1; }
 .lifeops-button:active { transform: translateY(1px) scale(.985); }
 .lifeops-hold-delete { min-height: 36px; border: 1px solid color-mix(in srgb, var(--danger) 55%, var(--line)); border-radius: var(--radius-md); padding: .5rem .75rem; color: var(--danger); background: color-mix(in srgb, var(--danger) 8%, var(--surface)); white-space: nowrap; }
@@ -907,14 +909,38 @@ input[type="checkbox"]:active { transform: scale(.9, .82); }
 .lifeops-skeleton.is-revealing { animation: lifeops-reveal var(--motion-slow) var(--ease-enter) both; }
 .lifeops-skeleton:not(.is-shimmering):not(.is-revealing) { animation: none; }
 
-/* Menu motion is short and attached to its origin; exit uses slow-in so it
-   does not compete with the next menu state. */
+/* Menus stay attached to their placement edge. Translation, rather than
+   scale-from-zero, keeps the interaction calm and remains interruptible. */
 .lifeops-menu-enter, .lifeops-menu-exit {
-  animation-duration: var(--motion-base);
+  animation-duration: 120ms;
   animation-fill-mode: both;
 }
-.lifeops-menu-enter { animation-timing-function: var(--ease-enter); }
-.lifeops-menu-exit { animation-timing-function: var(--ease-exit); }
+.lifeops-menu-enter, .lifeops-menu-exit { animation-timing-function: var(--ease-enter); }
+
+@keyframes lifeops-menu-enter {
+  from { opacity: 0; transform: translate3d(var(--menu-shift-x), var(--menu-shift-y), 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes lifeops-menu-exit {
+  from { opacity: 1; transform: translate3d(0, 0, 0); }
+  to { opacity: 0; transform: translate3d(var(--menu-shift-x), var(--menu-shift-y), 0); }
+}
+
+@media (hover: none), (pointer: coarse) {
+  /* Touch has no useful hover state; avoid sticky tooltip/menu affordances. */
+  .lifeops-menu button:hover,
+  .lifeops-nav-link:hover,
+  .lifeops-quick-trigger:hover::before {
+    background: transparent;
+    color: inherit;
+    opacity: 1;
+    transform: none;
+  }
+  .lifeops-quick-trigger:hover {
+    box-shadow: none;
+    opacity: 1;
+  }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .lifeops-overlay,
@@ -931,4 +957,93 @@ input[type="checkbox"]:active { transform: scale(.9, .82); }
   .lifeops-button,
   .lifeops-skeleton.is-shimmering::after { transition: none !important; }
   .lifeops-confetti i { opacity: 0 !important; }
+}
+
+/* Final interaction contract for shared primitives. Keep state changes
+   interruptible: transitions replace competing keyframes for pointer-following
+   and toggled controls, while deliberate entrances remain short and cancelable. */
+.lifeops-button {
+  transition-timing-function: var(--ease-move);
+  will-change: transform;
+}
+.lifeops-button:active:not(:disabled) {
+  transform: translate3d(var(--button-magnetic-x, 0px), 0, 0);
+  box-shadow: none;
+}
+.lifeops-button[data-pointer-pressed="true"]:not(:disabled) {
+  transform: translate3d(var(--button-magnetic-x, 0px), 1px, 0) scale(.97);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .18);
+  transition-duration: 70ms;
+}
+.lifeops-button::before {
+  transition-timing-function: var(--ease-enter);
+}
+
+/* Only the two icon layers blur during a swap; text swaps stay crisp. */
+.lifeops-icon-swap > * {
+  filter: blur(0);
+  transition: transform var(--motion-fast) var(--ease-move),
+              opacity var(--motion-fast) var(--ease-enter),
+              filter var(--motion-fast) var(--ease-enter);
+}
+.lifeops-icon-swap > :last-child { filter: blur(4px); }
+.lifeops-icon-swap.is-active > :first-child { filter: blur(4px); }
+.lifeops-icon-swap.is-active > :last-child { filter: blur(0); }
+
+/* Consumers can opt into a chained stagger without JS timers. */
+.lifeops-stagger > * {
+  animation-delay: calc(var(--stagger-index, 0) * var(--stagger-step, 40ms));
+}
+.lifeops-card-stack > * {
+  transition-timing-function: var(--ease-in-out);
+}
+
+/* Moving UI uses ease-in-out; entrances/exits keep their directional easing. */
+.lifeops-tilt-card,
+.lifeops-card-stack > *,
+.lifeops-tab-pill::before {
+  transition-timing-function: var(--ease-in-out);
+}
+.lifeops-menu-enter { animation-timing-function: var(--ease-enter); }
+.lifeops-menu-exit { animation-timing-function: var(--ease-exit); }
+.lifeops-nav-link { transition: none; }
+
+/* Hover is a mouse affordance, never a touch requirement. */
+@media (hover: none) {
+  .lifeops-button:hover:not(:disabled),
+  .lifeops-button:hover:not(:disabled)::before,
+  .lifeops-hold-delete:hover:not(:disabled),
+  .lifeops-quick-trigger:hover::before,
+  .lifeops-gooey-plus:hover,
+  .lifeops-avatar-group > span:hover,
+  .lifeops-input-clear button:hover,
+  .lifeops-like-button:hover,
+  .lifeops-learn-more:hover,
+  .lifeops-learn-more:hover span,
+  .lifeops-nav-link:hover,
+  .tab-pill:hover:not(:disabled),
+  .lifeops-tab-pill:hover:not(:disabled) {
+    transform: none;
+    box-shadow: none;
+  }
+  .lifeops-button:hover:not(:disabled)::before { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lifeops-button,
+  .lifeops-button::before,
+  .lifeops-icon-swap > *,
+  .lifeops-text-swap > *,
+  .lifeops-tilt-card,
+  .lifeops-card-stack > *,
+  .lifeops-stagger > * {
+    animation: none !important;
+    transition: none !important;
+    filter: none !important;
+  }
+  .lifeops-button:active:not(:disabled),
+  .lifeops-button[data-pointer-pressed="true"]:not(:disabled) {
+    transform: none !important;
+    box-shadow: none !important;
+  }
 }

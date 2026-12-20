@@ -33,17 +33,23 @@ function Menu({ trigger, children, align = "right", wide = false, menuClassName 
   };
 
   useEffect(() => {
-    if (closeTimer.current) window.clearTimeout(closeTimer.current);
+    if (closeTimer.current) {
+      window.clearTimeout(closeTimer.current);
+      closeTimer.current = null;
+    }
     if (open) {
+      // Re-mount immediately so an exit in progress can be interrupted by an enter.
       setMounted(true);
     } else if (mounted) {
       closeTimer.current = window.setTimeout(() => {
         setMounted(false);
         closeTimer.current = null;
-      }, 160);
+      }, 120);
     }
-    return () => { if (closeTimer.current) window.clearTimeout(closeTimer.current); };
-  }, [open, mounted]);
+    return () => {
+      if (closeTimer.current) window.clearTimeout(closeTimer.current);
+    };
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -92,12 +98,12 @@ function Menu({ trigger, children, align = "right", wide = false, menuClassName 
           e.preventDefault();
           items[e.key === "Home" ? 0 : items.length - 1]?.focus();
         }
-      }} style={{ transformOrigin: origin }} data-menu-open={open} className={cx("lifeops-menu absolute z-40 max-w-[calc(100vw-1rem)] overflow-hidden rounded-xl border border-line bg-surface p-1.5 shadow-2xl", open ? "lifeops-menu-enter" : "lifeops-menu-exit", placement.vertical === "above" && "lifeops-menu-enter-above", wide ? "w-96" : "w-64", placement.vertical === "below" ? "top-11" : "bottom-11", placement.horizontal === "right" ? "right-0" : "left-0", menuClassName)}>{children(close)}</div>}
+      }} style={{ transformOrigin: origin, "--menu-shift-x": placement.horizontal === "right" ? "4px" : "-4px", "--menu-shift-y": placement.vertical === "above" ? "4px" : "-4px" } as CSSProperties} data-menu-open={open} className={cx("lifeops-menu absolute z-40 max-w-[calc(100vw-1rem)] overflow-hidden rounded-xl border border-line bg-surface p-1.5 shadow-2xl", open ? "lifeops-menu-enter" : "lifeops-menu-exit", wide ? "w-96" : "w-64", placement.vertical === "below" ? "top-11" : "bottom-11", placement.horizontal === "right" ? "right-0" : "left-0", menuClassName)}>{children(close)}</div>}
     </div>
   );
 }
 
-const itemCls = "flex w-full items-center gap-2.5 whitespace-nowrap rounded-lg px-2.5 py-2 text-left text-sm text-ink hover:bg-surface2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
+const itemCls = "flex min-h-10 w-full items-center gap-2.5 whitespace-nowrap rounded-lg px-2.5 py-2 text-left text-sm text-ink hover:bg-surface2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
 const iconBtn = "grid size-10 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
 
 type Hit = { kind: string; number: string; title: string; subtitle: string; url: string };
@@ -168,7 +174,7 @@ function NotificationsMenu() {
     )}>
       {(close) => (
         <div>
-          <div className="flex items-center justify-between px-3 py-2"><p className="text-sm font-medium">Notifications</p>{unread > 0 && <button onClick={markAll} className="text-xs text-accent hover:underline">Mark all read</button>}</div>
+          <div className="flex items-center justify-between px-3 py-2"><p className="text-sm font-medium">Notifications</p>{unread > 0 && <button onClick={markAll} className="min-h-10 px-2 text-xs text-accent hover:underline">Mark all read</button>}</div>
           <div className="max-h-96 overflow-auto">
             {(q.data?.items ?? []).length ? (q.data!.items.map((n) => (
               <button key={n.id} onClick={() => openOne(n, close, nav)} className={cx("block w-full rounded-lg px-3 py-2 text-left hover:bg-surface2", !n.read_at && "bg-accent/5")}>
@@ -257,7 +263,7 @@ export default function Layout() {
           {!collapsed && <span className="font-semibold tracking-tight">LifeOps</span>}
         </div>
         <NavList collapsed={collapsed} />
-        <button onClick={() => update({ sidebar_collapsed: !collapsed })} aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"} className="m-2 flex h-9 shrink-0 items-center justify-center gap-2 rounded-lg text-xs text-muted hover:bg-surface2 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+        <button onClick={() => update({ sidebar_collapsed: !collapsed })} aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"} className="m-2 flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-lg text-xs text-muted hover:bg-surface2 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
           {collapsed ? <ChevronsRight className="size-4" /> : <><ChevronsLeft className="size-4" />Collapse</>}
         </button>
       </aside>
@@ -275,7 +281,7 @@ export default function Layout() {
              <Menu trigger={(t, open) => <button onClick={t} aria-label="Theme" aria-haspopup="menu" aria-expanded={open} className={iconBtn}><ThemeIcon className="size-[18px]" /></button>}>
               {(close) => themes.map(([v, l, I]) => <button key={v} className={cx(itemCls, prefs.theme === v && "text-accent")} onClick={() => { switchTheme(v); close(); }}><I className="size-4" />{l}</button>)}
             </Menu>
-             <Menu trigger={(t, open) => <button onClick={t} aria-label="Account" aria-haspopup="menu" aria-expanded={open} className="ml-1 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"><Avatar name={user?.full_name ?? ""} src={user?.avatar_url} /></button>}>
+              <Menu trigger={(t, open) => <button onClick={t} aria-label="Account" aria-haspopup="menu" aria-expanded={open} className="ml-1 grid size-10 place-items-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"><Avatar name={user?.full_name ?? ""} src={user?.avatar_url} /></button>}>
               {(close) => (
                 <>
                   <div className="px-2.5 py-2"><p className="truncate text-sm font-medium">{user?.full_name}</p><p className="truncate text-xs text-muted">{user?.email}</p></div>
