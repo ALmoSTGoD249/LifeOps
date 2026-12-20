@@ -10,7 +10,7 @@ export type TaskRef = { number: string; title: string; state: string };
 export type TaskDetail = Task & { checklist: { id: string; text: string; done: boolean }[]; blocked_by: TaskRef[]; blocks: TaskRef[] };
 
 export const TSTATE_LABEL: Record<string, string> = { open: "Open", in_progress: "In Progress", blocked: "Blocked", completed: "Completed", cancelled: "Cancelled" };
-const TSTATE_COLOR: Record<string, string> = { open: "#8a8d94", in_progress: "#7c9cff", blocked: "#f5a15a", completed: "#5cc98a", cancelled: "#8a8d94" };
+const TSTATE_COLOR: Record<string, string> = { open: "var(--neutral)", in_progress: "var(--info)", blocked: "var(--warning)", completed: "var(--success)", cancelled: "var(--neutral)" };
 export const FREQS = ["daily", "weekly", "monthly", "quarterly", "yearly"];
 export const isTaskOverdue = (t: Task) => !!t.due_date && ["open", "in_progress", "blocked"].includes(t.state) && new Date(/[zZ]|[+-]\d\d:?\d\d$/.test(t.due_date) ? t.due_date : t.due_date + "Z") < new Date();
 

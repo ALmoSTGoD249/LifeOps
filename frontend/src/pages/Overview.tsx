@@ -9,14 +9,6 @@ import { fmt } from "../lib/incidents";
 type Summary = { open_incidents: number; my_incidents: number; active_tasks: number; my_tasks: number; overdue_tasks: number; pending_requests: number; approvals_waiting: number; confirmations_waiting: number; maintenance_due: number; maintenance_overdue: number };
 type ActivityRow = { id: string; action: string; record_type: string; record_number: string | null; url: string | null; user_name: string | null; created_at: string };
 
-const tileDefs = [
-  { key: "open_incidents", label: "Open incidents", icon: AlertTriangle, to: "/incidents", tone: "text-danger", hint: "Needs attention" },
-  { key: "pending_requests", label: "Pending requests", icon: ClipboardList, to: "/requests?tab=all", tone: "text-[var(--info)]", hint: "Awaiting progress" },
-  { key: "active_tasks", label: "Active tasks", icon: CheckSquare, to: "/tasks?scope=all", tone: "text-accent", hint: "Currently in progress" },
-  { key: "overdue_tasks", label: "Overdue tasks", icon: Clock3, to: "/tasks?scope=overdue", tone: "text-[var(--warning)]", hint: "Past their due date" },
-  { key: "maintenance_due", label: "Maintenance due", icon: Wrench, to: "/maintenance", tone: "text-[var(--success)]", hint: "Due soon or overdue" },
-] as const;
-
 function label(a: ActivityRow) {
   const who = a.user_name || "System";
   const rec = a.record_number ? `${a.record_type} ${a.record_number}` : a.record_type;
@@ -36,38 +28,58 @@ export default function Overview() {
     { label: "Create a task", detail: "Add something to the to-do list", to: "/tasks?new=1", icon: CheckSquare },
     { label: "Browse services", detail: "Request help or a household service", to: "/catalog", icon: ClipboardList },
   ];
+  const value = (key: keyof Summary) => summary.isLoading ? "…" : summary.isError ? "—" : summary.data?.[key] ?? 0;
 
   return (
-    <div className="mx-auto max-w-[1440px] space-y-7">
-      <section className="flex flex-wrap items-end justify-between gap-4">
+    <div className="mx-auto max-w-[1440px] space-y-8">
+      <section className="relative overflow-hidden rounded-2xl border border-line bg-surface px-5 py-6 sm:px-7">
+        <div className="absolute inset-y-0 right-0 w-1/3 bg-gradient-to-l from-accent/10 to-transparent" />
+        <div className="relative flex flex-wrap items-end justify-between gap-5">
         <div>
-          <p className="text-xs font-medium uppercase tracking-[0.14em] text-muted">{date}</p>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-accent">Operations overview</p>
           <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-[2rem]">{greet}, {user?.full_name.split(" ")[0]}</h1>
-          <p className="mt-2 max-w-xl text-sm text-muted">A clear view of what is happening across your household.</p>
+          <p className="mt-2 text-sm text-muted">{date} <span className="mx-1.5 text-line">/</span> Live household status</p>
         </div>
         <Link to="/tasks?new=1" className="inline-flex h-10 items-center gap-2 rounded-lg bg-accent px-3.5 text-sm font-semibold text-accentfg shadow-sm transition hover:brightness-105"><Plus className="size-4" /> Create task</Link>
+        </div>
       </section>
 
-      <section aria-label="Household overview">
-        <div className="mb-3 flex items-center justify-between">
-          <div><h2 className="text-sm font-semibold tracking-wide">At a glance</h2><p className="mt-0.5 text-xs text-muted">Live counts from your records</p></div>
-          <span className="inline-flex items-center gap-1.5 text-[11px] text-muted"><span className="size-1.5 rounded-full bg-[var(--success)]" /> Live</span>
+      <section aria-labelledby="needs-attention">
+        <div className="mb-3 flex items-end justify-between gap-3">
+          <div><p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-danger">01 / Priority queue</p><h2 id="needs-attention" className="mt-1 text-xl font-semibold tracking-tight">Needs attention</h2><p className="mt-1 text-sm text-muted">Items requiring review or intervention.</p></div>
+          <span className="hidden items-center gap-1.5 text-[11px] text-muted sm:inline-flex"><span className="size-1.5 rounded-full bg-[var(--success)]" /> Live data</span>
         </div>
-        <div className="grid grid-cols-2 gap-3 xl:grid-cols-5">
-          {tileDefs.map((t) => (
-            <Link key={t.key} to={t.to} className={`metric-card group block rounded-xl border border-line bg-surface p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-accent/40 hover:bg-surface2/70 ${t.key === "open_incidents" ? "metric-card--incident" : ""}`}>
-              <div className="flex items-center justify-between"><span className={`metric-icon grid size-9 place-items-center rounded-lg bg-surface2 ${t.tone}`}><t.icon className="size-[18px]" /></span><ArrowUpRight className="metric-arrow size-4 text-muted/60 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent" /></div>
-              <p className={`metric-value mt-4 font-mono text-[1.8rem] font-semibold leading-none tracking-tight tabular-nums ${t.key === "open_incidents" ? "text-danger" : ""}`}>{summary.isLoading ? "…" : summary.isError ? "—" : (summary.data as any)?.[t.key] ?? 0}</p>
-              <p className="mt-2 text-sm font-medium text-ink">{t.label}</p>
-              <p className="mt-0.5 text-xs text-muted">{t.hint}</p>
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {[
+            { key: "open_incidents" as const, label: "Open incidents", detail: "Active service disruption", icon: AlertTriangle, to: "/incidents", tone: "text-danger" },
+            { key: "overdue_tasks" as const, label: "Overdue tasks", detail: "Past their due date", icon: Clock3, to: "/tasks?scope=overdue", tone: "text-[var(--warning)]" },
+            { key: "maintenance_overdue" as const, label: "Overdue maintenance", detail: "Requires scheduling", icon: Wrench, to: "/maintenance", tone: "text-[var(--warning)]" },
+            { key: "approvals_waiting" as const, label: "Approvals waiting", detail: "Pending your decision", icon: ClipboardList, to: "/my-work", tone: "text-[var(--info)]" },
+          ].map((item) => (
+            <Link key={item.key} to={item.to} className="group rounded-xl border border-line bg-surface p-4 transition hover:-translate-y-0.5 hover:border-accent/40 hover:bg-surface2/70">
+              <div className="flex items-center justify-between"><span className={`grid size-8 place-items-center rounded-lg bg-surface2 ${item.tone}`}><item.icon className="size-4" /></span><ArrowUpRight className="size-4 text-muted/60 group-hover:text-accent" /></div>
+              <p className={`mt-4 font-mono text-[1.7rem] font-semibold leading-none tracking-tight tabular-nums ${item.key === "open_incidents" ? "text-danger" : ""}`}>{value(item.key)}</p>
+              <p className="mt-2 text-sm font-medium">{item.label}</p><p className="mt-0.5 text-xs text-muted">{item.detail}</p>
             </Link>
           ))}
         </div>
       </section>
 
-      <div className="grid gap-5 xl:grid-cols-12">
-        <div className="space-y-5 xl:col-span-8">
-          <Card title="Recent activity" action={<Link to="/activity" className="inline-flex items-center gap-1 text-xs font-medium text-muted transition hover:text-accent">View activity <ArrowRight className="size-3.5" /></Link>}>
+      <div className="grid gap-8 xl:grid-cols-12">
+        <div className="space-y-8 xl:col-span-8">
+          <section aria-labelledby="happening-now">
+            <div className="mb-3"><p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-accent">02 / Execution</p><h2 id="happening-now" className="mt-1 text-xl font-semibold tracking-tight">Happening now</h2><p className="mt-1 text-sm text-muted">Work currently in motion across the household.</p></div>
+            <div className="grid gap-3 sm:grid-cols-3">
+              {[
+                { key: "active_tasks" as const, label: "Active tasks", detail: "Currently in progress", icon: CheckSquare, to: "/tasks?scope=all", tone: "text-accent" },
+                { key: "my_tasks" as const, label: "My active tasks", detail: "Assigned to you", icon: CheckSquare, to: "/my-work", tone: "text-accent" },
+                { key: "pending_requests" as const, label: "Pending requests", detail: "Awaiting progress", icon: ClipboardList, to: "/requests?tab=all", tone: "text-[var(--info)]" },
+              ].map((item) => <Link key={item.key} to={item.to} className="group flex items-center gap-3 rounded-xl border border-line bg-surface p-4 transition hover:border-accent/40"><span className={`grid size-9 place-items-center rounded-lg bg-surface2 ${item.tone}`}><item.icon className="size-[17px]" /></span><span className="min-w-0 flex-1"><span className="block font-mono text-xl font-semibold tabular-nums">{value(item.key)}</span><span className="block text-sm font-medium">{item.label}</span><span className="mt-0.5 block text-xs text-muted">{item.detail}</span></span><ArrowUpRight className="size-4 text-muted/60 group-hover:text-accent" /></Link>)}
+            </div>
+          </section>
+
+          <section aria-label="Recent changes">
+          <Card title="Recent changes" action={<Link to="/activity" className="inline-flex items-center gap-1 text-xs font-medium text-muted transition hover:text-accent">View activity <ArrowRight className="size-3.5" /></Link>}>
             {activity.isError ? <ErrorNote message={(activity.error as Error).message} /> : (activity.data?.items.length ? (
               <ul className="divide-y divide-line">{activity.data.items.map((a) => (
                 <li key={a.id} className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0">
@@ -77,26 +89,25 @@ export default function Overview() {
               ))}</ul>
             ) : <EmptyState icon={Activity} title="Nothing has happened yet" text="Incidents, requests and assignments will appear here as activity is recorded." />)}
           </Card>
+          </section>
 
-          <Card title="Quick actions">
-            <div className="grid gap-2 sm:grid-cols-3">{shortcuts.map((item) => (
-              <Link key={item.label} to={item.to} className="group flex items-start gap-3 rounded-lg border border-line bg-bg/40 p-3 transition hover:border-accent/40 hover:bg-surface2/60">
-                <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-surface2 text-muted group-hover:text-accent"><item.icon className="size-[17px]" /></span>
-                <span className="min-w-0"><span className="block text-sm font-medium">{item.label}</span><span className="mt-1 block text-xs leading-relaxed text-muted">{item.detail}</span></span>
-                <ArrowUpRight className="ml-auto size-3.5 shrink-0 text-muted/60 group-hover:text-accent" />
-              </Link>
-            ))}</div>
-          </Card>
         </div>
 
         <aside className="space-y-5 xl:col-span-4">
-          <Card title="Needs you" action={<Link to="/my-work" className="text-xs font-medium text-muted hover:text-accent">Open</Link>}>
+          <section aria-label="Upcoming">
+          <Card title="Upcoming" action={<Link to="/maintenance" className="text-xs font-medium text-muted hover:text-accent">Open schedule</Link>}>
+            <div className="space-y-3 text-sm"><div className="flex items-center justify-between"><span className="text-muted">Maintenance due</span><span className="font-mono">{value("maintenance_due")}</span></div><div className="flex items-center justify-between"><span className="text-muted">Confirmations waiting</span><span className="font-mono">{value("confirmations_waiting")}</span></div></div>
+          </Card>
+          </section>
+          <section aria-label="Resources">
+          <Card title="Resources" action={<span className="inline-flex items-center gap-1 text-xs text-muted"><Users className="size-3.5" /> {members.data?.length ?? "—"}</span>}>
+            <div className="grid gap-2">{shortcuts.map((item) => <Link key={item.label} to={item.to} className="group flex items-center gap-3 rounded-lg border border-line bg-bg/40 p-3 transition hover:border-accent/40 hover:bg-surface2/60"><span className="grid size-8 shrink-0 place-items-center rounded-lg bg-surface2 text-muted group-hover:text-accent"><item.icon className="size-4" /></span><span className="min-w-0"><span className="block text-sm font-medium">{item.label}</span><span className="mt-0.5 block text-xs text-muted">{item.detail}</span></span><ArrowUpRight className="ml-auto size-3.5 text-muted/60 group-hover:text-accent" /></Link>)}</div>
+          </Card>
+          </section>
+          <Card title="My work" action={<Link to="/my-work" className="text-xs font-medium text-muted hover:text-accent">Open</Link>}>
             <ul className="space-y-3 text-sm">
-              <li className="flex items-center justify-between"><span className="text-muted">My open incidents</span><span className="font-mono">{summary.data?.my_incidents ?? "—"}</span></li>
-              <li className="flex items-center justify-between"><span className="text-muted">My active tasks</span><span className="font-mono">{summary.data?.my_tasks ?? "—"}</span></li>
-              <li className="flex items-center justify-between"><span className="text-muted">Approvals waiting</span><span className="font-mono">{summary.data?.approvals_waiting ?? "—"}</span></li>
-              <li className="flex items-center justify-between"><span className="text-muted">Confirmations waiting</span><span className="font-mono">{summary.data?.confirmations_waiting ?? "—"}</span></li>
-              <li className="flex items-center justify-between"><span className="text-muted">Overdue maintenance</span><span className="font-mono">{summary.data?.maintenance_overdue ?? "—"}</span></li>
+              <li className="flex items-center justify-between"><span className="text-muted">My open incidents</span><span className="font-mono">{value("my_incidents")}</span></li>
+              <li className="flex items-center justify-between"><span className="text-muted">My active tasks</span><span className="font-mono">{value("my_tasks")}</span></li>
             </ul>
           </Card>
           <Card title="Household" action={<span className="inline-flex items-center gap-1 text-xs text-muted"><Users className="size-3.5" /> {members.data?.length ?? "—"}</span>}>

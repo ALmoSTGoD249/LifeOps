@@ -24,13 +24,13 @@ function Menu({ trigger, children, align = "right", wide = false }: { trigger: (
   return (
     <div ref={ref} className="relative">
       {trigger(() => setOpen((o) => !o))}
-      {open && <div className={cx("absolute top-11 z-40 rounded-xl border border-line bg-surface p-1.5 shadow-2xl", wide ? "w-96" : "w-64", align === "right" ? "right-0" : "left-0")}>{children(() => setOpen(false))}</div>}
+      {open && <div className={cx("absolute top-11 z-40 max-w-[calc(100vw-1rem)] overflow-hidden rounded-xl border border-line bg-surface p-1.5 shadow-2xl", wide ? "w-96" : "w-64", align === "right" ? "right-0" : "left-0")}>{children(() => setOpen(false))}</div>}
     </div>
   );
 }
 
-const itemCls = "flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm text-ink hover:bg-surface2";
-const iconBtn = "grid size-9 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink";
+const itemCls = "flex w-full items-center gap-2.5 whitespace-nowrap rounded-lg px-2.5 py-2 text-left text-sm text-ink hover:bg-surface2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
+const iconBtn = "grid size-9 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
 
 type Hit = { kind: string; number: string; title: string; subtitle: string; url: string };
 type SearchOut = { q: string; total: number; groups: Record<string, Hit[]> };
@@ -55,7 +55,7 @@ function Palette({ onClose }: { onClose: () => void }) {
   const go = (p: string) => { nav(p); onClose(); };
   return (
     <div className="fixed inset-0 z-50 grid place-items-start lifeops-overlay px-4 pt-[10svh]" onMouseDown={onClose}>
-      <div role="dialog" aria-label="Search" className="mx-auto w-full max-w-2xl overflow-hidden rounded-xl border border-line bg-surface shadow-[var(--shadow)]" onMouseDown={(e) => e.stopPropagation()}>
+      <div role="dialog" aria-label="Search" className="mx-auto w-full max-w-2xl overflow-hidden rounded-2xl border border-line bg-surface shadow-[var(--shadow)]" onMouseDown={(e) => e.stopPropagation()}>
         <div className="flex items-center gap-2 border-b border-line px-4">
           <Search className="size-4 text-muted" />
           <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === "Escape") onClose(); if (e.key === "Enter") { if (flat[0]) go(flat[0].url); else if (sections[0]) go(sections[0].path); } }} placeholder="Search incidents, tasks, requests, assets, knowledge..." className="h-12 flex-1 bg-transparent text-sm outline-none placeholder:text-muted/60" />
@@ -127,7 +127,7 @@ function NavList({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: (
   const { user } = useAuth();
   const visible = NAV.filter((n) => !n.adminOnly || user?.role === "admin");
   return (
-    <nav className="flex-1 space-y-4 overflow-auto px-2 py-3">
+    <nav className="min-h-0 flex-1 space-y-4 overflow-x-hidden overflow-y-auto px-2 py-3">
       {navGroups.map((group) => {
         const items = visible.filter((n) => group.paths.includes(n.path));
         if (!items.length) return null;
@@ -136,8 +136,8 @@ function NavList({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: (
             {!collapsed && <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted/60">{group.label}</p>}
             {items.map((n) => (
               <NavLink key={n.path} to={n.path} end={n.path === "/"} onClick={onNavigate} title={collapsed ? n.label : undefined}
-                className={({ isActive }) => cx("lifeops-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-[13px] transition-colors duration-150", isActive ? "bg-surface2 text-ink shadow-[inset_2px_0_0_var(--accent)]" : "text-muted hover:bg-surface2/60", collapsed && "justify-center px-0")}>
-                <n.icon className="size-[17px] shrink-0" />{!collapsed && <span>{n.label}</span>}
+                className={({ isActive }) => cx("lifeops-nav-link flex min-h-9 items-center gap-3 rounded-lg px-3 py-2 text-[13px] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent", isActive ? "bg-surface2 text-ink shadow-[inset_2px_0_0_var(--accent)]" : "text-muted hover:bg-surface2/60", collapsed && "justify-center px-0")}>
+                <n.icon className="size-[17px] shrink-0" />{!collapsed && <span className="truncate">{n.label}</span>}
               </NavLink>
             ))}
           </section>
@@ -167,25 +167,25 @@ export default function Layout() {
   const bottom = NAV.filter((n) => ["/", "/my-work", "/incidents", "/tasks"].includes(n.path));
 
   return (
-    <div className="flex min-h-svh h-[100svh] overflow-hidden bg-bg">
-      <aside className={cx("hidden flex-col border-r border-line bg-surface transition-[width] duration-200 md:flex", collapsed ? "w-16" : "w-60")}>
-        <div className={cx("flex h-14 items-center gap-2.5 px-4", collapsed && "justify-center px-0")}>
+    <div className="flex h-[100svh] min-h-svh w-full max-w-full overflow-hidden bg-bg">
+      <aside className={cx("hidden h-full shrink-0 flex-col border-r border-line bg-surface transition-[width] duration-200 md:flex", collapsed ? "w-16" : "w-[248px]")}>
+        <div className={cx("flex h-16 shrink-0 items-center gap-2.5 px-4", collapsed && "justify-center px-0")}>
           <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-accent text-sm font-semibold text-accentfg">L</span>
           {!collapsed && <span className="font-semibold tracking-tight">LifeOps</span>}
         </div>
         <NavList collapsed={collapsed} />
-        <button onClick={() => update({ sidebar_collapsed: !collapsed })} aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"} className="m-2 flex h-9 items-center justify-center gap-2 rounded-lg text-xs text-muted hover:bg-surface2 hover:text-ink">
+        <button onClick={() => update({ sidebar_collapsed: !collapsed })} aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"} className="m-2 flex h-9 shrink-0 items-center justify-center gap-2 rounded-lg text-xs text-muted hover:bg-surface2 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
           {collapsed ? <ChevronsRight className="size-4" /> : <><ChevronsLeft className="size-4" />Collapse</>}
         </button>
       </aside>
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-line bg-bg/75 px-3 pt-[env(safe-area-inset-top)] backdrop-blur-md sm:px-5">
-          <button onClick={() => setPalette(true)} className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-lg border border-line bg-surface px-3 text-sm text-muted hover:border-muted/60 sm:max-w-sm sm:flex-none sm:basis-96">
+      <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
+        <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center gap-2 border-b border-line bg-surface px-3 pt-[env(safe-area-inset-top)] sm:px-5">
+          <button onClick={() => setPalette(true)} className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-lg border border-line bg-surface2 px-3 text-sm text-muted hover:border-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:max-w-sm sm:flex-none sm:basis-96">
             <Search className="size-4 shrink-0" /><span className="truncate">Search</span><kbd className="ml-auto hidden rounded border border-line px-1.5 font-mono text-[10px] sm:block">Ctrl K</kbd>
           </button>
           <div className="ml-auto flex items-center gap-1">
-            <Menu trigger={(t) => <button onClick={t} aria-label="Quick create" className="grid size-9 place-items-center rounded-lg bg-accent text-accentfg hover:opacity-90"><Plus className="size-4" /></button>}>
+            <Menu trigger={(t) => <button onClick={t} aria-label="Quick create" className="grid size-9 place-items-center rounded-lg bg-accent text-accentfg hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"><Plus className="size-4" /></button>}>
               {(close) => quick.map(([l, p]) => <button key={p} className={itemCls} onClick={() => { nav(p); close(); }}>{l}</button>)}
             </Menu>
             <NotificationsMenu />
@@ -205,10 +205,10 @@ export default function Layout() {
             </Menu>
           </div>
         </header>
-        <main className="flex-1 overflow-auto px-4 py-6 pb-24 sm:px-8 md:pb-8"><div className="mx-auto w-full max-w-[1440px]"><Outlet /></div></main>
+        <main className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-4 py-6 pb-24 sm:px-8 md:pb-8"><div className="mx-auto w-full max-w-[1440px]"><Outlet /></div></main>
       </div>
 
-      <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-line bg-surface/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden">
         {bottom.map((n) => (
           <NavLink key={n.path} to={n.path} end={n.path === "/"} className={({ isActive }) => cx("flex flex-col items-center gap-1 py-2.5 text-[11px]", isActive ? "text-accent" : "text-muted")}><n.icon className="size-5" />{n.label.replace("Service ", "")}</NavLink>
         ))}

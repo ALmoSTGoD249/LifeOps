@@ -33,12 +33,12 @@ export const money = (n: number | null) => (n === null ? "—" : n.toLocaleStrin
 export const useAssetOptions = () => useQuery({ queryKey: ["assets", "options"], queryFn: () => api<{ items: Asset[] }>("/assets?page_size=200&sort=name").then((r) => r.items), staleTime: 30_000 });
 export const useAssetCategories = () => useQuery({ queryKey: ["asset-categories"], queryFn: () => api<{ id: string; name: string }[]>("/asset-categories"), staleTime: 60_000 });
 
-const WCOLOR = { none: "#8a8d94", active: "#5cc98a", expiring: "#f5a15a", expired: "#ff6b6b" };
+const WCOLOR = { none: "var(--neutral)", active: "var(--success)", expiring: "var(--warning)", expired: "var(--danger)" };
 export function WarrantyBadge({ a }: { a: Pick<Asset, "warranty_status" | "warranty_days_left" | "warranty_expires"> }) {
   const label = a.warranty_status === "none" ? "No warranty" : a.warranty_status === "expired" ? "Expired" : a.warranty_status === "expiring" ? `Expires in ${a.warranty_days_left} d` : "In warranty";
   return <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-xs"><i className="size-2 rounded-full" style={{ background: WCOLOR[a.warranty_status] }} />{label}</span>;
 }
-const SCOLOR = { ok: "#5cc98a", due_soon: "#f5a15a", overdue: "#ff6b6b", inactive: "#8a8d94" };
+const SCOLOR = { ok: "var(--success)", due_soon: "var(--warning)", overdue: "var(--danger)", inactive: "var(--neutral)" };
 const SLABEL = { ok: "On track", due_soon: "Due soon", overdue: "Overdue", inactive: "Inactive" };
 export function ScheduleBadge({ s }: { s: Schedule["status"] }) {
   return <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-line px-2 py-0.5 text-xs"><i className="size-1.5 rounded-full" style={{ background: SCOLOR[s] }} />{SLABEL[s]}</span>;

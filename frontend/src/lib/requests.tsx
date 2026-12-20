@@ -25,11 +25,11 @@ export type ReqEvent = { id: string; action: string; user_name: string | null; d
 
 const LABEL: Record<string, string> = { awaiting_approval: "Awaiting approval", pending_approval: "Awaiting approval", in_progress: "In progress", completed: "Completed", rejected: "Rejected", cancelled: "Cancelled",
   open: "Open", awaiting_confirmation: "Awaiting confirmation", pending: "Waiting", requested: "Requested", approved: "Approved" };
-const COLOR: Record<string, string> = { awaiting_approval: "#f5a15a", pending_approval: "#f5a15a", in_progress: "#7c9cff", open: "#7c9cff", completed: "#5cc98a", approved: "#5cc98a", rejected: "#ff6b6b",
-  cancelled: "#8a8d94", awaiting_confirmation: "#e8c95a", pending: "#8a8d94", requested: "#f5a15a" };
+const COLOR: Record<string, string> = { awaiting_approval: "var(--warning)", pending_approval: "var(--warning)", in_progress: "var(--info)", open: "var(--info)", completed: "var(--success)", approved: "var(--success)", rejected: "var(--danger)",
+  cancelled: "var(--neutral)", awaiting_confirmation: "var(--warning)", pending: "var(--neutral)", requested: "var(--warning)" };
 export const stateLabel = (s: string) => LABEL[s] ?? s;
 export function RState({ s }: { s: string }) {
-  return <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-line px-2 py-0.5 text-xs"><i className="size-1.5 rounded-full" style={{ background: COLOR[s] ?? "#8a8d94" }} />{stateLabel(s)}</span>;
+  return <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-line px-2 py-0.5 text-xs"><i className="size-1.5 rounded-full" style={{ background: COLOR[s] ?? "var(--neutral)" }} />{stateLabel(s)}</span>;
 }
 export const eta = (h: number | null) => (h == null ? "" : h < 48 ? `About ${h} hour${h === 1 ? "" : "s"}` : `About ${Math.round(h / 24)} days`);
 export const showVal = (v: unknown) => (typeof v === "boolean" ? (v ? "Yes" : "No") : v === null || v === undefined || v === "" ? "—" : String(v));

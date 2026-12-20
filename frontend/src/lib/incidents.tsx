@@ -18,8 +18,8 @@ export const STATE_LABEL: Record<string, string> = { new: "New", in_progress: "I
 export const PRIORITY_LABEL: Record<number, string> = { 1: "Critical", 2: "High", 3: "Moderate", 4: "Low" };
 export const LEVEL_LABEL: Record<number, string> = { 1: "Act now", 2: "Act soon", 3: "Monitor" };
 export const CODE_LABEL = (c: string) => c.replace(/_/g, " ").replace(/^./, (s) => s.toUpperCase());
-const PRIORITY_COLOR: Record<number, string> = { 1: "#ff6b6b", 2: "#f5a15a", 3: "#e8c95a", 4: "#8a8d94" };
-const STATE_COLOR: Record<string, string> = { new: "#7c9cff", in_progress: "#7c9cff", on_hold: "#f5a15a", resolved: "#5cc98a", closed: "#8a8d94", cancelled: "#8a8d94" };
+const PRIORITY_COLOR: Record<number, string> = { 1: "var(--danger)", 2: "var(--warning)", 3: "var(--warning)", 4: "var(--neutral)" };
+const STATE_COLOR: Record<string, string> = { new: "var(--info)", in_progress: "var(--info)", on_hold: "var(--warning)", resolved: "var(--success)", closed: "var(--neutral)", cancelled: "var(--neutral)" };
 
 export const ts = (s: string) => new Date(/[zZ]|[+-]\d\d:?\d\d$/.test(s) ? s : s + "Z");
 export const fmt = (s: string | null) => (s ? ts(s).toLocaleString(undefined, { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "—");

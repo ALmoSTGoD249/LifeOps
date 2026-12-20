@@ -1,3 +1,4 @@
+@import url("https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap");
 @import "tailwindcss";
 
 /*
@@ -11,51 +12,66 @@
 [data-theme="dark"] {
   color-scheme: dark;
 
-  /* Core surfaces */
-  --bg: #191c18;
-  --surface: #20241f;
-  --surface-2: #292e27;
-  --surface-3: #343a31;
-  --line: #3b4237;
+  /* Graphite & Volt — core surfaces */
+  --bg: #17191C;
+  --sidebar: #1C1F22;
+  --surface: #262A2E;
+  --surface-2: #30363B;
+  --surface-3: #30363B;
+  --elevated: #30363B;
+  --line: #41484D;
+  --border: #41484D;
 
   /* Typography */
-  --text: #f1efe6;
-  --muted: #b0b2a7;
-  --subtle: #858b7e;
+  --text: #F0F2EE;
+  --muted: #A0A6A8;
+  --subtle: #A0A6A8;
 
-  /* Brand */
-  --accent: #9caf88;
-  --accent-hover: #b0c49a;
-  --accent-fg: #171b15;
-  --sage-soft: rgba(168, 188, 146, .14);
+  /* Volt accent */
+  --accent: #B5E853;
+  --accent-hover: #C4F276;
+  --accent-fg: #17191C;
+  --sage-soft: rgba(181, 232, 83, .14);
 
   /* Semantic states */
-  --success: #8ebc91;
-  --success-soft: rgba(142, 188, 145, .13);
-  --warning: #e5b96b;
-  --warning-soft: rgba(229, 185, 107, .14);
-  --danger: #ee7868;
-  --danger-strong: #e8412c;
-  --brand-tomato: #e8412c;
-  --brand-tomato-soft: rgba(232, 65, 44, .13);
-  --danger-soft: rgba(238, 120, 104, .14);
-  --info: #8db6c8;
-  --info-soft: rgba(141, 182, 200, .14);
+  --success: #63C98B;
+  --success-soft: rgba(99, 201, 139, .14);
+  --warning: #E9B85C;
+  --warning-soft: rgba(233, 184, 92, .14);
+  --danger: #F07878;
+  --danger-strong: #F07878;
+  --brand-tomato: #F07878;
+  --brand-tomato-soft: rgba(240, 120, 120, .14);
+  --danger-soft: rgba(240, 120, 120, .14);
+  --info: #75AFFF;
+  --info-soft: rgba(117, 175, 255, .14);
+  --neutral: #90999F;
 
   /* Interaction */
-  --focus: #b7cc9f;
-  --overlay: rgba(8, 11, 8, .66);
-  --shadow: 0 16px 48px rgba(104, 126, 88, .18);
+  --focus: #B5E853;
+  --overlay: rgba(10, 12, 14, .72);
+  --shadow: 0 16px 48px rgba(0, 0, 0, .34);
 
   /* Typography */
   --font-ui: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-code: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-code: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --text-xs: .75rem;
+  --text-sm: .875rem;
+  --text-md: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --tracking-tight: -.025em;
+  --tracking-normal: 0;
 
   /* Shape and motion */
   --radius-sm: 6px;
-  --radius-md: 9px;
-  --radius-lg: 13px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
   --radius-xl: 18px;
+  --radius-pill: 999px;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, .22);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, .26);
+  --shadow-lg: 0 16px 48px rgba(0, 0, 0, .34);
   --motion-fast: 120ms;
   --motion-base: 180ms;
   --motion-slow: 260ms;
@@ -69,7 +85,10 @@
   --surface: #fbf9f2;
   --surface-2: #ebe9df;
   --surface-3: #e2e4d8;
+  --sidebar: #ebe9df;
+  --elevated: #e2e4d8;
   --line: #d7d7ca;
+  --border: #d7d7ca;
 
   --text: #292b26;
   --muted: #6f7168;
@@ -91,6 +110,7 @@
   --danger-soft: rgba(189, 70, 56, .10);
   --info: #3e718a;
   --info-soft: rgba(62, 113, 138, .10);
+  --neutral: #6f777c;
 
   --focus: #71865d;
   --overlay: rgba(25, 29, 23, .48);
@@ -99,9 +119,12 @@
 
 @theme inline {
   --color-bg: var(--bg);
+  --color-sidebar: var(--sidebar);
   --color-surface: var(--surface);
   --color-surface2: var(--surface-2);
+  --color-elevated: var(--elevated);
   --color-line: var(--line);
+  --color-border: var(--border);
   --color-ink: var(--text);
   --color-muted: var(--muted);
   --color-accent: var(--accent);
@@ -117,21 +140,59 @@ body,
   height: 100%;
 }
 
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 html {
   background: var(--bg);
   scrollbar-color: var(--line) var(--bg);
   overflow-x: hidden;
+  overflow-y: auto;
 }
 
 body {
+  margin: 0;
   background: var(--bg);
   color: var(--text);
   font-family: var(--font-ui);
+  font-size: var(--text-md);
+  line-height: 1.5;
+  letter-spacing: var(--tracking-normal);
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
   overflow-x: hidden;
+  overflow-wrap: anywhere;
   transition: background-color var(--motion-slow) var(--ease-standard),
               color var(--motion-slow) var(--ease-standard);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+code,
+kbd,
+pre,
+samp {
+  font-family: var(--font-code);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  margin: 0;
+  font-weight: 600;
+  letter-spacing: var(--tracking-tight);
 }
 
 ::selection {
@@ -169,7 +230,7 @@ a {
 ::-webkit-scrollbar-thumb {
   background: var(--line);
   border: 2px solid var(--bg);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
 }
 
 /* Shared semantic utility hooks for future status badges and callouts. */
@@ -228,8 +289,8 @@ a {
 /* -------------------------------------------------------------------------- */
 
 :root {
-  --card-shadow: 0 1px 2px rgba(104, 126, 88, .12), 0 10px 28px rgba(104, 126, 88, .10);
-  --card-shadow-hover: 0 12px 32px rgba(104, 126, 88, .19);
+  --card-shadow: var(--shadow-sm), var(--shadow-md);
+  --card-shadow-hover: 0 12px 32px rgba(0, 0, 0, .34);
 }
 
 [data-theme="light"] {
