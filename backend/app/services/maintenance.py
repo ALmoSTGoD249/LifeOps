@@ -1,4 +1,4 @@
-"""Preventive maintenance: turn schedules into tasks, and tasks back into history."""
+﻿"""Preventive maintenance: turn schedules into tasks, and tasks back into history."""
 from datetime import datetime, timezone
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -35,7 +35,8 @@ def generate_due_tasks(db: Session, now: datetime | None = None) -> list[Task]:
     Idempotent: safe to run on a timer, on startup and on demand."""
     now = now or utcnow()
     made = []
-    for s in db.scalars(select(MaintenanceSchedule).where(MaintenanceSchedule.is_active).with_for_update(skip_locked=True)).unique():
+    ids = db.scalars(select(MaintenanceSchedule.id).where(MaintenanceSchedule.is_active).with_for_update(skip_locked=True)).all()
+    for s in db.scalars(select(MaintenanceSchedule).where(MaintenanceSchedule.id.in_(ids))).unique():
         from datetime import timedelta
         if aware(s.next_due) - timedelta(days=s.lead_days) > now or active_task(db, s):
             continue
