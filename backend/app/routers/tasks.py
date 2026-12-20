@@ -13,6 +13,7 @@ from app.schemas_tasks import (ChecklistIn, ChecklistPatch, DependencyIn, TaskCo
 from app.services import tasks as svc
 from app.services.attachments import save_upload
 from app.services.audit import activity_for, log_activity, next_number
+from app.services.notifications import notify_users
 
 router = APIRouter(tags=["tasks"])
 SORTS = {"due_date": Task.due_date, "priority": Task.priority, "updated_at": Task.updated_at, "created_at": Task.created_at,
@@ -135,6 +136,8 @@ def create_task(body: TaskCreateIn, db: Session = Depends(get_db), user: User = 
     if t.assigned_to_id:
         db.refresh(t)
         log_activity(db, user, "assigned", "task", t.id, {"assigned_to": {"from": None, "to": t.assigned_to.full_name}})
+        notify_users(db, user_ids={t.assigned_to_id}, kind="task_assigned", title=f"Task assigned: {t.number}", body=t.title,
+                     actor=user, record_type="task", record_id=t.id, record_number=t.number, url=f"/tasks/{t.number}")
     if inc:
         log_activity(db, user, "task_linked", "incident", inc.id, {"task": t.number})
     db.commit()
@@ -178,6 +181,9 @@ def update_task(number: str, body: TaskUpdateIn, db: Session = Depends(get_db), 
     new_assignee = t.assigned_to.full_name if t.assigned_to else None
     if new_assignee != old_assignee:
         log_activity(db, user, "assigned" if new_assignee else "unassigned", "task", t.id, {"assigned_to": {"from": old_assignee, "to": new_assignee}})
+        if t.assigned_to_id:
+            notify_users(db, user_ids={t.assigned_to_id}, kind="task_assigned", title=f"Task assigned: {t.number}", body=t.title,
+                         actor=user, record_type="task", record_id=t.id, record_number=t.number, url=f"/tasks/{t.number}")
     db.commit()
     db.refresh(t)
     return _detail(db, t)
@@ -285,6 +291,8 @@ def add_comment(number: str, body: TaskCommentIn, db: Session = Depends(get_db),
     db.add(c)
     db.flush()
     log_activity(db, user, "commented", "task", t.id, {"comment_id": str(c.id)})
+    notify_users(db, user_ids={t.assigned_to_id, t.created_by_id}, kind="task_comment", title=f"New comment on {t.number}",
+                 body=body.body[:140], actor=user, record_type="task", record_id=t.id, record_number=t.number, url=f"/tasks/{t.number}")
     t.updated_at = c.created_at
     db.commit()
     return {"id": c.id}

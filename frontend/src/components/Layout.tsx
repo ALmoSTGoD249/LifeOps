@@ -1,8 +1,10 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { NavLink, Outlet, useNavigate } from "react-router-dom";
+﻿import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bell, ChevronsLeft, ChevronsRight, LogOut, Monitor, Moon, MoreHorizontal, Plus, Search, Sun, User as UserIcon, Users, X } from "lucide-react";
 import { useAuth } from "../lib/auth";
 import { usePrefs } from "../lib/prefs";
+import { api, API_BASE } from "../lib/api";
 import { NAV } from "../nav";
 import { Avatar, cx } from "./ui";
 
@@ -16,13 +18,13 @@ function useOutside(onClose: () => void) {
   return ref;
 }
 
-function Menu({ trigger, children, align = "right" }: { trigger: (toggle: () => void) => ReactNode; children: (close: () => void) => ReactNode; align?: "left" | "right" }) {
+function Menu({ trigger, children, align = "right", wide = false }: { trigger: (toggle: () => void) => ReactNode; children: (close: () => void) => ReactNode; align?: "left" | "right"; wide?: boolean }) {
   const [open, setOpen] = useState(false);
   const ref = useOutside(() => setOpen(false));
   return (
     <div ref={ref} className="relative">
       {trigger(() => setOpen((o) => !o))}
-      {open && <div className={cx("absolute top-11 z-40 w-64 rounded-xl border border-line bg-surface p-1.5 shadow-2xl", align === "right" ? "right-0" : "left-0")}>{children(() => setOpen(false))}</div>}
+      {open && <div className={cx("absolute top-11 z-40 rounded-xl border border-line bg-surface p-1.5 shadow-2xl", wide ? "w-96" : "w-64", align === "right" ? "right-0" : "left-0")}>{children(() => setOpen(false))}</div>}
     </div>
   );
 }
@@ -30,26 +32,87 @@ function Menu({ trigger, children, align = "right" }: { trigger: (toggle: () => 
 const itemCls = "flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm text-ink hover:bg-surface2";
 const iconBtn = "grid size-9 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink";
 
+type Hit = { kind: string; number: string; title: string; subtitle: string; url: string };
+type SearchOut = { q: string; total: number; groups: Record<string, Hit[]> };
+type Notif = { id: string; kind: string; title: string; body: string; record_number: string | null; url: string | null; created_at: string; read_at: string | null };
+type NotifOut = { items: Notif[]; unread: number };
+
+function useDebounced(value: string, ms = 250) {
+  const [v, setV] = useState(value);
+  useEffect(() => { const t = setTimeout(() => setV(value), ms); return () => clearTimeout(t); }, [value, ms]);
+  return v;
+}
+
 function Palette({ onClose }: { onClose: () => void }) {
   const nav = useNavigate();
   const { user } = useAuth();
   const [q, setQ] = useState("");
-  const items = useMemo(() => NAV.filter((n) => (!n.adminOnly || user?.role === "admin") && n.label.toLowerCase().includes(q.toLowerCase())), [q, user]);
+  const dq = useDebounced(q.trim());
+  const sections = useMemo(() => NAV.filter((n) => (!n.adminOnly || user?.role === "admin") && n.label.toLowerCase().includes(q.toLowerCase())), [q, user]);
+  const search = useQuery({ queryKey: ["search", dq], queryFn: () => api<SearchOut>(`/search?q=${encodeURIComponent(dq)}&limit=5`), enabled: dq.length >= 2 });
+  const groups = useMemo(() => Object.entries(search.data?.groups ?? {}).filter(([, v]) => v.length), [search.data]);
+  const flat = groups.flatMap(([, v]) => v);
   const go = (p: string) => { nav(p); onClose(); };
   return (
-    <div className="fixed inset-0 z-50 grid place-items-start bg-black/50 px-4 pt-[12vh] backdrop-blur-sm" onMouseDown={onClose}>
-      <div role="dialog" aria-label="Search" className="mx-auto w-full max-w-lg overflow-hidden rounded-xl border border-line bg-surface shadow-2xl" onMouseDown={(e) => e.stopPropagation()}>
+    <div className="fixed inset-0 z-50 grid place-items-start bg-black/50 px-4 pt-[10vh] backdrop-blur-sm" onMouseDown={onClose}>
+      <div role="dialog" aria-label="Search" className="mx-auto w-full max-w-2xl overflow-hidden rounded-xl border border-line bg-surface shadow-2xl" onMouseDown={(e) => e.stopPropagation()}>
         <div className="flex items-center gap-2 border-b border-line px-4">
           <Search className="size-4 text-muted" />
-          <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === "Escape") onClose(); if (e.key === "Enter" && items[0]) go(items[0].path); }} placeholder="Jump to a section" className="h-12 flex-1 bg-transparent text-sm outline-none placeholder:text-muted/60" />
+          <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === "Escape") onClose(); if (e.key === "Enter") { if (flat[0]) go(flat[0].url); else if (sections[0]) go(sections[0].path); } }} placeholder="Search incidents, tasks, requests, assets, knowledge..." className="h-12 flex-1 bg-transparent text-sm outline-none placeholder:text-muted/60" />
         </div>
-        <ul className="max-h-72 overflow-auto p-1.5">
-          {items.map((n) => <li key={n.path}><button className={itemCls} onClick={() => go(n.path)}><n.icon className="size-4 text-muted" />{n.label}</button></li>)}
-          {!items.length && <li className="px-3 py-6 text-center text-sm text-muted">No matching section</li>}
-        </ul>
-        <p className="border-t border-line px-4 py-2.5 text-xs text-muted">Searching records (incidents, tasks, assets, articles) arrives in Phase 4.</p>
+        <div className="max-h-[65vh] overflow-auto p-2">
+          {dq.length < 2 ? (
+            <>
+              <p className="px-2 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted/60">Sections</p>
+              <ul className="p-1">{sections.map((n) => <li key={n.path}><button className={itemCls} onClick={() => go(n.path)}><n.icon className="size-4 text-muted" />{n.label}</button></li>)}</ul>
+            </>
+          ) : search.isLoading ? <p className="px-3 py-8 text-center text-sm text-muted">Searching…</p> : groups.length ? groups.map(([name, items]) => (
+            <section key={name} className="mb-2">
+              <p className="px-2 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted/60">{name.replace("_", " ")}</p>
+              <ul>{items.map((h) => <li key={`${h.kind}-${h.number}`}><button className={cx(itemCls, "justify-between")} onClick={() => go(h.url)}><span className="min-w-0 truncate"><span className="mr-2 font-mono text-xs text-accent">{h.number}</span>{h.title}</span><span className="ml-3 shrink-0 text-xs text-muted">{h.subtitle}</span></button></li>)}</ul>
+            </section>
+          )) : <p className="px-3 py-8 text-center text-sm text-muted">No matching records. Try a number, title, or keyword.</p>}
+        </div>
+        <p className="border-t border-line px-4 py-2.5 text-xs text-muted">Tip: press Enter to open the top result.</p>
       </div>
     </div>
+  );
+}
+
+function NotificationsMenu() {
+  const qc = useQueryClient();
+  const q = useQuery({ queryKey: ["notifications"], queryFn: () => api<NotifOut>("/notifications?limit=20"), refetchInterval: 30000 });
+  useEffect(() => {
+    const es = new EventSource(`${API_BASE}/notifications/stream`, { withCredentials: true } as EventSourceInit);
+    es.onmessage = () => { qc.invalidateQueries({ queryKey: ["notifications"] }); };
+    return () => es.close();
+  }, [qc]);
+  const markAll = async () => { await api("/notifications/read-all", { method: "POST" }); qc.invalidateQueries({ queryKey: ["notifications"] }); };
+  const openOne = async (n: Notif, close: () => void, nav: (p: string) => void) => { if (!n.read_at) await api(`/notifications/${n.id}/read`, { method: "POST" }); qc.invalidateQueries({ queryKey: ["notifications"] }); close(); if (n.url) nav(n.url); };
+  const nav = useNavigate();
+  const unread = q.data?.unread ?? 0;
+  return (
+    <Menu wide trigger={(t) => (
+      <button onClick={t} aria-label="Notifications" className={cx(iconBtn, "relative")}>
+        <Bell className="size-[18px]" />
+        {unread > 0 && <span className="absolute right-1.5 top-1.5 grid min-w-4 place-items-center rounded-full bg-accent px-1 text-[9px] font-semibold leading-4 text-accentfg">{unread > 9 ? "9+" : unread}</span>}
+      </button>
+    )}>
+      {(close) => (
+        <div>
+          <div className="flex items-center justify-between px-3 py-2"><p className="text-sm font-medium">Notifications</p>{unread > 0 && <button onClick={markAll} className="text-xs text-accent hover:underline">Mark all read</button>}</div>
+          <div className="max-h-96 overflow-auto">
+            {(q.data?.items ?? []).length ? (q.data!.items.map((n) => (
+              <button key={n.id} onClick={() => openOne(n, close, nav)} className={cx("block w-full rounded-lg px-3 py-2 text-left hover:bg-surface2", !n.read_at && "bg-accent/5")}>
+                <p className="truncate text-sm text-ink">{n.title}</p>
+                {n.body && <p className="mt-0.5 truncate text-xs text-muted">{n.body}</p>}
+                <p className="mt-1 text-[11px] text-muted">{new Date(n.created_at).toLocaleString()}</p>
+              </button>
+            ))) : <p className="px-3 py-8 text-center text-sm text-muted">No notifications yet. Assignments, approvals and updates will appear here.</p>}
+          </div>
+        </div>
+      )}
+    </Menu>
   );
 }
 
@@ -125,9 +188,7 @@ export default function Layout() {
             <Menu trigger={(t) => <button onClick={t} aria-label="Quick create" className="grid size-9 place-items-center rounded-lg bg-accent text-accentfg hover:opacity-90"><Plus className="size-4" /></button>}>
               {(close) => quick.map(([l, p]) => <button key={p} className={itemCls} onClick={() => { nav(p); close(); }}>{l}</button>)}
             </Menu>
-            <Menu trigger={(t) => <button onClick={t} aria-label="Notifications" className={iconBtn}><Bell className="size-[18px]" /></button>}>
-              {() => <p className="px-3 py-8 text-center text-sm text-muted">No notifications yet. Assignments, approvals and deadlines will appear here.</p>}
-            </Menu>
+            <NotificationsMenu />
             <Menu trigger={(t) => <button onClick={t} aria-label="Theme" className={iconBtn}><ThemeIcon className="size-[18px]" /></button>}>
               {(close) => themes.map(([v, l, I]) => <button key={v} className={cx(itemCls, prefs.theme === v && "text-accent")} onClick={() => { update({ theme: v }); close(); }}><I className="size-4" />{l}</button>)}
             </Menu>

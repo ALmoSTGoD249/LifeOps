@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session
 from app.models import User, utcnow
 from app.models_incidents import Incident, PriorityMatrix
 from app.services.audit import log_activity
+from app.services.notifications import notify_users
 
 STATES = ["new", "in_progress", "on_hold", "resolved", "closed", "cancelled"]
 OPEN_STATES = {"new", "in_progress", "on_hold"}
@@ -63,3 +64,7 @@ def transition(db: Session, user: User, inc: Incident, to: str, resolution_code:
         inc.hold_reason = None
     inc.state = to
     log_activity(db, user, action, "incident", inc.id, details)
+    if to in ("resolved", "closed", "cancelled") and inc.reported_by_id:
+        notify_users(db, user_ids={inc.reported_by_id}, kind="incident_"+to, title=f"Incident {inc.number} {to.replace('_',' ')}",
+                     body=inc.short_description, actor=user, record_type="incident", record_id=inc.id, record_number=inc.number,
+                     url=f"/incidents/{inc.number}")

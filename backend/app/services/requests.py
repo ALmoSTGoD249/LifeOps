@@ -6,6 +6,7 @@ from app.models import User, utcnow
 from app.models_catalog import CatalogFormField, CatalogItem
 from app.models_requests import Approval, Request, RequestedItem, ServiceTask
 from app.services.audit import log_activity, next_number
+from app.services.notifications import notify_users
 
 FIELD_TYPES = ("text", "textarea", "number", "date", "select", "checkbox")
 ASSIGNEE_MODES = ("requester", "other_member", "item_default", "user")
@@ -145,6 +146,9 @@ def submit_request(db: Session, user: User, entries: list[tuple[CatalogItem, dic
             db.add(ap)
             ritm.approvals.append(ap)
             log_activity(db, user, "approval_requested", "ritm", ritm.id, {"approver": approver.full_name})
+            notify_users(db, user_ids={approver.id}, kind="approval_requested", title=f"Approval needed: {ritm.number}",
+                         body=f"{item.name} requested by {user.full_name}.", actor=user, record_type="request", record_id=req.id,
+                         record_number=req.number, url=f"/requests/{req.number}")
         else:
             start_fulfillment(db, user, ritm, item, user)
     recompute_request(db, user, req)
@@ -160,6 +164,10 @@ def decide(db: Session, user: User, ap: Approval, approve: bool, comment: str | 
     ap.state, ap.comment, ap.decided_by_id, ap.decided_at = ("approved" if approve else "rejected"), (comment or "").strip() or None, user.id, utcnow()
     log_activity(db, user, "approved" if approve else "rejected", "ritm", ritm.id, {"comment": ap.comment})
     req = ritm.request
+    notify_users(db, user_ids={req.requester_id}, kind=f"request_{'approved' if approve else 'rejected'}",
+                 title=f"Request item {('approved' if approve else 'rejected')}: {ritm.number}",
+                 body=ritm.item_name + ((f" ? {ap.comment}") if ap.comment else ""),
+                 actor=user, record_type="request", record_id=req.id, record_number=req.number, url=f"/requests/{req.number}")
     if approve:
         start_fulfillment(db, user, ritm, db.get(CatalogItem, ritm.item_id), req.requester or user)
     else:
@@ -172,6 +180,9 @@ def _settle_ritm(db: Session, user: User, ritm: RequestedItem) -> None:
     if ritm.state in ("open", "in_progress") and tasks and all(t.state in SCTASK_TERMINAL for t in tasks) and any(t.state == "completed" for t in tasks):
         ritm.state = "awaiting_confirmation"
         log_activity(db, user, "awaiting_confirmation", "ritm", ritm.id, {})
+        notify_users(db, user_ids={ritm.request.requester_id}, kind="confirmation_requested", title=f"Confirmation needed: {ritm.number}",
+                     body=f"{ritm.item_name} is ready for confirmation.", actor=user, record_type="request", record_id=ritm.request_id,
+                     record_number=ritm.request.number, url=f"/requests/{ritm.request.number}")
     recompute_request(db, user, ritm.request)
 
 

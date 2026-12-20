@@ -8,6 +8,7 @@ export default defineConfig({
   server: {
     proxy: {
       "/api": "http://localhost:8000",
+      "/lifeops/api": { target: "http://localhost:8000", rewrite: (p) => p.replace(/^\/lifeops/, "") },
     },
   },
 });

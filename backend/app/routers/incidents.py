@@ -14,6 +14,7 @@ from app.schemas import (BulkIn, CategoryNode, CommentIn, IncidentCreateIn, Inci
 from app.services import incidents as svc
 from app.services.attachments import save_upload
 from app.services.audit import activity_for, log_activity, next_number
+from app.services.notifications import notify_users
 
 router = APIRouter(tags=["incidents"])
 
@@ -167,6 +168,9 @@ def create_incident(body: IncidentCreateIn, db: Session = Depends(get_db), user:
     log_activity(db, user, "created", "incident", inc.id, {"number": inc.number, "priority": inc.priority})
     if inc.assigned_to_id:
         log_activity(db, user, "assigned", "incident", inc.id, {"assigned_to": {"from": None, "to": inc.assigned_to.full_name if inc.assigned_to else None}})
+        notify_users(db, user_ids={inc.assigned_to_id}, kind="incident_assigned", title=f"Incident assigned: {inc.number}",
+                     body=inc.short_description, actor=user, record_type="incident", record_id=inc.id, record_number=inc.number,
+                     url=f"/incidents/{inc.number}")
     if asset:
         log_activity(db, user, "incident_linked", "asset", asset.id, {"incident": inc.number})
     db.commit()
@@ -235,6 +239,10 @@ def update_incident(number: str, body: IncidentUpdateIn, db: Session = Depends(g
     new_assignee = inc.assigned_to.full_name if inc.assigned_to else None
     if new_assignee != old_assignee:
         log_activity(db, user, "assigned" if new_assignee else "unassigned", "incident", inc.id, {"assigned_to": {"from": old_assignee, "to": new_assignee}})
+        if inc.assigned_to_id:
+            notify_users(db, user_ids={inc.assigned_to_id}, kind="incident_assigned", title=f"Incident assigned: {inc.number}",
+                         body=inc.short_description, actor=user, record_type="incident", record_id=inc.id, record_number=inc.number,
+                         url=f"/incidents/{inc.number}")
     db.commit()
     db.refresh(inc)
     return _out(inc)
@@ -268,6 +276,10 @@ def bulk(body: BulkIn, db: Session = Depends(get_db), user: User = Depends(curre
                 inc.assigned_to_id = target.id if target else None
                 log_activity(db, user, "assigned" if target else "unassigned", "incident", inc.id,
                              {"assigned_to": {"from": old, "to": target.full_name if target else None}})
+                if inc.assigned_to_id:
+                    notify_users(db, user_ids={inc.assigned_to_id}, kind="incident_assigned", title=f"Incident assigned: {inc.number}",
+                                 body=inc.short_description, actor=user, record_type="incident", record_id=inc.id, record_number=inc.number,
+                                 url=f"/incidents/{inc.number}")
             else:
                 svc.transition(db, user, inc, body.to)
             db.flush()
@@ -318,10 +330,17 @@ async def upload(number: str, file: UploadFile = File(...), db: Session = Depend
 
 
 @router.get("/attachments/{attachment_id}")
-def download(attachment_id: uuid.UUID, db: Session = Depends(get_db), _: User = Depends(current_user)):
+def download(attachment_id: uuid.UUID, db: Session = Depends(get_db), user: User = Depends(current_user)):
     a = db.get(Attachment, attachment_id)
     path = os.path.join(get_settings().upload_dir, a.stored_name) if a else ""
     if not a or not os.path.isfile(path):
         raise HTTPException(404, "Attachment not found")
+    # Enforce record visibility (KB admin-only/draft articles must not leak via attachment id).
+    if a.record_type == "article":
+        from app.models_kb import KnowledgeArticle
+        from app.routers.knowledge import can_see
+        art = db.get(KnowledgeArticle, uuid.UUID(str(a.record_id)))
+        if not art or not can_see(art, user):
+            raise HTTPException(404, "Attachment not found")
     return FileResponse(path, media_type=a.mime, filename=a.original_name, content_disposition_type="attachment",
-                        headers={"X-Content-Type-Options": "nosniff"})
+                        headers={"X-Content-Type-Options": "nosniff", "Cache-Control": "private, no-store"})

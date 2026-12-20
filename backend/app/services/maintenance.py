@@ -6,6 +6,7 @@ from app.models import User, utcnow
 from app.models_maintenance import MaintenanceRecord, MaintenanceSchedule
 from app.models_tasks import Task, TaskChecklistItem
 from app.services.audit import log_activity, next_number
+from app.services.notifications import notify_users
 from app.services.recurrence import next_due_after
 
 ACTIVE_TASK = ("open", "in_progress", "blocked")
@@ -47,6 +48,10 @@ def generate_due_tasks(db: Session, now: datetime | None = None) -> list[Task]:
             db.add(TaskChecklistItem(task_id=t.id, text=c.text, sort_order=n))
         log_activity(db, None, "created", "task", t.id, {"number": t.number, "generated_by": s.number})
         log_activity(db, None, "task_generated", "maintenance", s.id, {"task": t.number, "due": s.next_due.isoformat()})
+        if t.assigned_to_id:
+            notify_users(db, user_ids={t.assigned_to_id}, kind="maintenance_due", title=f"Maintenance due: {s.name}",
+                         body=f"{t.number} was generated for {s.number}.", record_type="task", record_id=t.id,
+                         record_number=t.number, url=f"/tasks/{t.number}", details={"schedule": s.number})
         made.append(t)
     return made
 

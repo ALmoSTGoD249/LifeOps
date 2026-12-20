@@ -1,4 +1,4 @@
-import { Navigate, Route, Routes } from "react-router-dom";
+﻿import { Navigate, Route, Routes } from "react-router-dom";
 import { useAuth } from "./lib/auth";
 import { NAV } from "./nav";
 import Layout from "./components/Layout";
@@ -24,6 +24,7 @@ import MaintenanceDetail from "./pages/MaintenanceDetail";
 import KnowledgeBase from "./pages/KnowledgeBase";
 import ArticleView from "./pages/ArticleView";
 import ArticleEditor from "./pages/ArticleEditor";
+import ActivityPage from "./pages/Activity";
 
 export default function App() {
   const { user, loading } = useAuth();
@@ -52,7 +53,8 @@ export default function App() {
         <Route path="knowledge/new" element={<ArticleEditor />} />
         <Route path="knowledge/:number" element={<ArticleView />} />
         <Route path="knowledge/:number/edit" element={<ArticleEditor />} />
-        {NAV.filter((n) => n.phase > 1 && !["/incidents", "/tasks", "/my-work", "/catalog", "/requests", "/assets", "/maintenance", "/knowledge"].includes(n.path)).map((n) => <Route key={n.path} path={n.path.slice(1)} element={<Placeholder item={n} />} />)}
+        <Route path="activity" element={<ActivityPage />} />
+        {NAV.filter((n) => n.phase > 1 && !["/incidents", "/tasks", "/my-work", "/catalog", "/requests", "/assets", "/maintenance", "/knowledge", "/activity"].includes(n.path)).map((n) => <Route key={n.path} path={n.path.slice(1)} element={<Placeholder item={n} />} />)}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>

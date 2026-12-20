@@ -1,5 +1,5 @@
 let csrf = "";
-const API_BASE = "/lifeops/api";
+export const API_BASE = (import.meta as any).env?.VITE_API_BASE ?? "/lifeops/api";
 export const setCsrf = (t: string) => { csrf = t; };
 
 export class ApiError extends Error {

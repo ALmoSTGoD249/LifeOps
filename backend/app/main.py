@@ -1,4 +1,4 @@
-import asyncio
+﻿import asyncio
 import logging
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
@@ -7,8 +7,8 @@ from sqlalchemy import text
 from app import db as dbmod
 from app.bootstrap import seed
 from app.config import get_settings
-from app import models_assets, models_catalog, models_incidents, models_kb, models_maintenance, models_requests, models_tasks  # noqa: F401  (register tables)
-from app.routers import assets, auth, catalog, incidents, knowledge, maintenance, requests, tasks, users
+from app import models_assets, models_catalog, models_incidents, models_kb, models_maintenance, models_notifications, models_requests, models_tasks  # noqa: F401  (register tables)
+from app.routers import assets, auth, catalog, dashboard, incidents, knowledge, maintenance, notifications, requests, search, tasks, users
 
 
 log = logging.getLogger("lifeops.scheduler")
@@ -47,7 +47,7 @@ async def lifespan(app: FastAPI):
 
 def create_app() -> FastAPI:
     s = get_settings()
-    app = FastAPI(title="LifeOps API", version="0.1.0", lifespan=lifespan,
+    app = FastAPI(title="LifeOps API", version="0.2.0", lifespan=lifespan,
                   docs_url="/api/docs", openapi_url="/api/openapi.json", redoc_url=None)
     origins = [o.strip() for o in s.cors_origins.split(",") if o.strip()]
     if origins:
@@ -62,6 +62,9 @@ def create_app() -> FastAPI:
     app.include_router(assets.router, prefix="/api")
     app.include_router(maintenance.router, prefix="/api")
     app.include_router(knowledge.router, prefix="/api")
+    app.include_router(notifications.router, prefix="/api")
+    app.include_router(search.router, prefix="/api")
+    app.include_router(dashboard.router, prefix="/api")
 
     @app.get("/api/health", tags=["system"])
     def health():

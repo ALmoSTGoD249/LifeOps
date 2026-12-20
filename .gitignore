@@ -3,3 +3,7 @@ backups/*.sql.gz
 __pycache__/
 node_modules/
 frontend/dist/
+
+.venv/
+backend/.venv/
+.pytest_cache/

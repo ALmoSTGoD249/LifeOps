@@ -1,5 +1,7 @@
-import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes } from "react";
-import { Loader2, type LucideIcon } from "lucide-react";
+﻿import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes } from "react";
+import { useEffect } from "react";
+import type { TextareaHTMLAttributes } from "react";
+import { Loader2, X, type LucideIcon } from "lucide-react";
 
 export function cx(...c: (string | false | undefined | null)[]) { return c.filter(Boolean).join(" "); }
 
@@ -61,10 +63,6 @@ export function EmptyState({ icon: Icon, title, text, children }: { icon: Lucide
 export function Spinner() { return <div className="grid h-full place-items-center"><Loader2 className="size-5 animate-spin text-muted" /></div>; }
 export function ErrorNote({ message }: { message: string }) { return <p role="alert" className="rounded-lg border border-danger/40 bg-danger/10 px-3 py-2 text-sm text-danger">{message}</p>; }
 
-import { useEffect } from "react";
-import type { TextareaHTMLAttributes } from "react";
-import { X } from "lucide-react";
-
 export function Modal({ title, onClose, children, wide }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean }) {
   useEffect(() => {
     const h = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
@@ -73,7 +71,7 @@ export function Modal({ title, onClose, children, wide }: { title: string; onClo
   }, [onClose]);
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 backdrop-blur-sm sm:items-center sm:p-4" onMouseDown={onClose}>
-      <div role="dialog" aria-modal="true" aria-label={title} onMouseDown={(e) => e.stopPropagation()} className={cx("max-h-[92dvh] w-full overflow-auto", wide ? "max-w-3xl" : "max-w-xl") + "  rounded-t-2xl border border-line bg-surface shadow-2xl sm:rounded-2xl"}>
+      <div role="dialog" aria-modal="true" aria-label={title} onMouseDown={(e) => e.stopPropagation()} className={cx("max-h-[92dvh] w-full overflow-auto rounded-t-2xl border border-line bg-surface shadow-2xl sm:rounded-2xl", wide ? "max-w-3xl" : "max-w-xl")}>
         <header className="sticky top-0 flex items-center justify-between border-b border-line bg-surface px-5 py-3.5"><h2 className="text-sm font-medium">{title}</h2><button aria-label="Close" onClick={onClose} className="grid size-8 place-items-center rounded-lg text-muted hover:bg-surface2"><X className="size-4" /></button></header>
         <div className="p-5">{children}</div>
       </div>

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Copy, Download, Eye, EyeOff, KeyRound, Link2, Lock, Paperclip, Pencil, Trash2 } from "lucide-react";
-import { api, apiUpload, ApiError } from "../lib/api";
+import { api, apiUpload, ApiError, API_BASE } from "../lib/api";
 import { Article } from "../lib/household";
 import { Attach, fmt } from "../lib/incidents";
 import { Button, Card, EmptyState, ErrorNote, Spinner } from "../components/ui";
@@ -81,7 +81,7 @@ export default function ArticleView() {
           </Card>
           <Card title="Attachments" action={<><input ref={file} type="file" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) upload.mutate(f); e.target.value = ""; }} /><Button variant="ghost" busy={upload.isPending} onClick={() => file.current?.click()}><Paperclip className="size-4" />Add</Button></>}>
             {uploadErr && <div className="mb-3"><ErrorNote message={uploadErr} /></div>}
-            {att.data?.length ? <ul className="space-y-2">{att.data.map((f) => <li key={f.id}><a href={`/api/attachments/${f.id}`} className="flex items-center justify-between gap-3 rounded-lg border border-line px-3 py-2 text-sm hover:border-muted/60"><span className="truncate">{f.name}</span><Download className="size-3.5 shrink-0 text-muted" /></a></li>)}</ul> : <p className="text-sm text-muted">No attachments.</p>}
+            {att.data?.length ? <ul className="space-y-2">{att.data.map((f) => <li key={f.id}><a href={`${API_BASE}/attachments/${f.id}`} className="flex items-center justify-between gap-3 rounded-lg border border-line px-3 py-2 text-sm hover:border-muted/60"><span className="truncate">{f.name}</span><Download className="size-3.5 shrink-0 text-muted" /></a></li>)}</ul> : <p className="text-sm text-muted">No attachments.</p>}
           </Card>
         </div>
       </div>
