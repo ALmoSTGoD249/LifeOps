@@ -67,10 +67,10 @@ export default function TaskDetailPage() {
    });
   const comment = useMutation({ mutationFn: () => api(`/tasks/${number}/comments`, { method: "POST", body: { body } }), onSuccess: () => { setBody(""); ok("Posted"); }, onError: fail });
   const addItem = useMutation({ mutationFn: () => api(`/tasks/${number}/checklist`, { method: "POST", body: { text: item } }), onSuccess: () => { setItem(""); ok("Added"); }, onError: fail });
-  const toggle = useMutation({ mutationFn: (v: { id: string; done: boolean }) => api(`/tasks/${number}/checklist/${v.id}`, { method: "PATCH", body: { done: v.done } }), onSuccess: ok, onError: fail });
-  const delItem = useMutation({ mutationFn: (id: string) => api(`/tasks/${number}/checklist/${id}`, { method: "DELETE" }), onSuccess: ok, onError: fail });
+  const toggle = useMutation({ mutationFn: (v: { id: string; done: boolean }) => api(`/tasks/${number}/checklist/${v.id}`, { method: "PATCH", body: { done: v.done } }), onSuccess: () => ok(), onError: fail });
+  const delItem = useMutation({ mutationFn: (id: string) => api(`/tasks/${number}/checklist/${id}`, { method: "DELETE" }), onSuccess: () => ok(), onError: fail });
   const addDep = useMutation({ mutationFn: () => api(`/tasks/${number}/dependencies`, { method: "POST", body: { depends_on: dep.trim() } }), onSuccess: () => { setDep(""); ok(); }, onError: fail });
-  const delDep = useMutation({ mutationFn: (n: string) => api(`/tasks/${number}/dependencies/${n}`, { method: "DELETE" }), onSuccess: ok, onError: fail });
+  const delDep = useMutation({ mutationFn: (n: string) => api(`/tasks/${number}/dependencies/${n}`, { method: "DELETE" }), onSuccess: () => ok(), onError: fail });
   const upload = useMutation({ mutationFn: (f: File) => apiUpload(`/tasks/${number}/attachments`, f), onSuccess: () => { setUploadErr(""); ok(); }, onError: (e) => setUploadErr((e as Error).message) });
 
   if (task.isLoading) return <div className="h-64"><Spinner /></div>;

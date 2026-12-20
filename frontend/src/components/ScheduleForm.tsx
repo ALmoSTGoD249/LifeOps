@@ -16,7 +16,7 @@ export default function ScheduleForm({ initial, presetAsset, busy, error, submit
   const set = <K extends keyof typeof v>(k: K, val: (typeof v)[K]) => setV((p) => ({ ...p, [k]: val }));
   const nameErr = touched && v.name.trim().length < 2 ? "Enter at least 2 characters" : undefined;
   const dueErr = touched && !v.due ? "Choose when it is next due" : undefined;
-  const errorRef = useRef<HTMLDivElement>(null);
+  const errorRef = useRef<HTMLFormElement>(null);
   useEffect(() => {
     if ((!nameErr && !dueErr) || !errorRef.current) return;
     errorRef.current.animate([{ transform: "translateX(0)" }, { transform: "translateX(-4px)" }, { transform: "translateX(4px)" }, { transform: "translateX(0)" }], { duration: 260, easing: "ease-out" });
