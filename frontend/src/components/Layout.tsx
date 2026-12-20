@@ -1,5 +1,5 @@
 ﻿import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
+import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bell, ChevronsLeft, ChevronsRight, LogOut, Monitor, Moon, MoreHorizontal, Plus, Search, Sun, User as UserIcon, Users, X } from "lucide-react";
 import { useAuth } from "../lib/auth";
