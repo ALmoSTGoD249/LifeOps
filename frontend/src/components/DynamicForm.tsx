@@ -18,16 +18,32 @@ export function formPayload(fields: FieldDef[], v: FormValues): Record<string, u
 export default function DynamicForm({ fields, values, errors, onChange }: { fields: FieldDef[]; values: FormValues; errors: Record<string, string>; onChange: (v: FormValues) => void }) {
   const set = (k: string, val: string | boolean) => onChange({ ...values, [k]: val });
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       {fields.map((f) => {
         const label = f.label + (f.required && f.field_type !== "checkbox" ? " *" : "");
         const err = errors[f.key];
-        const hint = f.help_text && <span className="-mt-3 block text-xs text-muted">{f.help_text}</span>;
+        const hintId = f.help_text ? `${f.key}-hint` : undefined;
+        const errId = err ? `${f.key}-error` : undefined;
+        const describedBy = [hintId, errId].filter(Boolean).join(" ") || undefined;
+        const hint = f.help_text && <span id={hintId} className="mt-1.5 block text-xs leading-snug text-muted">{f.help_text}</span>;
         switch (f.field_type) {
-          case "textarea": return <div key={f.key}><TextArea label={label} value={String(values[f.key] ?? "")} error={err} onChange={(e) => set(f.key, e.target.value)} />{hint}</div>;
-          case "select": return <div key={f.key}><SelectField label={label} value={String(values[f.key] ?? "")} onChange={(e) => set(f.key, e.target.value)}><option value="">Choose…</option>{f.options.map((o) => <option key={o} value={o}>{o}</option>)}</SelectField>{err && <span className="mt-1 block text-xs text-danger">{err}</span>}{hint}</div>;
-          case "checkbox": return <div key={f.key}><label className="flex items-center gap-2.5 text-sm"><input className="toggle-squash" type="checkbox" checked={values[f.key] === true} onChange={(e) => set(f.key, e.target.checked)} />{f.label}{f.required && " *"}</label>{err && <span className="mt-1 block text-xs text-danger">{err}</span>}{hint}</div>;
-          default: return <div key={f.key}><Field label={label} type={f.field_type === "number" ? "number" : f.field_type === "date" ? "date" : "text"} step={f.field_type === "number" ? "any" : undefined} value={String(values[f.key] ?? "")} error={err} onChange={(e) => set(f.key, e.target.value)} />{hint}</div>;
+          case "textarea":
+            return <div key={f.key}><TextArea label={label} value={String(values[f.key] ?? "")} error={err} aria-describedby={hintId} aria-invalid={err ? true : undefined} onChange={(e) => set(f.key, e.target.value)} />{hint}</div>;
+          case "select":
+            return <div key={f.key}><SelectField label={label} value={String(values[f.key] ?? "")} aria-describedby={describedBy} aria-invalid={err ? true : undefined} onChange={(e) => set(f.key, e.target.value)}><option value="">Choose…</option>{f.options.map((o) => <option key={o} value={o}>{o}</option>)}</SelectField>{err && <span id={errId} className="mt-1 block text-xs text-danger">{err}</span>}{hint}</div>;
+          case "checkbox":
+            return (
+              <div key={f.key}>
+                <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border border-line bg-surface2/50 px-3.5 py-3 text-sm transition hover:border-muted/50">
+                  <input className="toggle-squash mt-0.5" type="checkbox" checked={values[f.key] === true} aria-describedby={describedBy} aria-invalid={err ? true : undefined} onChange={(e) => set(f.key, e.target.checked)} />
+                  <span>{f.label}{f.required && <span className="text-muted"> *</span>}</span>
+                </label>
+                {err && <span id={errId} className="mt-1 block text-xs text-danger">{err}</span>}
+                {hint}
+              </div>
+            );
+          default:
+            return <div key={f.key}><Field label={label} type={f.field_type === "number" ? "number" : f.field_type === "date" ? "date" : "text"} step={f.field_type === "number" ? "any" : undefined} value={String(values[f.key] ?? "")} error={err} aria-describedby={hintId} aria-invalid={err ? true : undefined} onChange={(e) => set(f.key, e.target.value)} />{hint}</div>;
         }
       })}
     </div>

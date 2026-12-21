@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Check } from "lucide-react";
 import { api, type User } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { Button, Card, ErrorNote, Field } from "../components/ui";
@@ -25,14 +26,14 @@ export default function Profile() {
   const onPw = (e: FormEvent) => { e.preventDefault(); setSaved(""); pw.mutate(); };
 
   return (
-    <div className="max-w-xl space-y-6">
+    <div className="mx-auto max-w-xl space-y-6">
       <PageHeader title="Profile" subtitle={user?.email} />
-      {saved && <p role="status" className="rounded-lg border border-accent/40 bg-accent/10 px-3 py-2 text-sm text-accent">{saved}</p>}
+      {saved && <p role="status" className="flex items-center gap-2 rounded-xl border border-success/35 bg-success/10 px-3.5 py-2.5 text-sm font-medium text-success"><Check className="size-4" />{saved}</p>}
       <Card title="Details">
         <form onSubmit={onProfile} className="space-y-4">
           <Field label="Full name" required maxLength={120} value={name} onChange={(e) => setName(e.target.value)} />
           {save.isError && <ErrorNote message={(save.error as Error).message} />}
-          <Button type="submit" variant="primary" busy={save.isPending}>Save</Button>
+          <Button type="submit" variant="primary" className="rounded-full" busy={save.isPending}>Save</Button>
         </form>
       </Card>
       <Card title="Change password">
@@ -40,10 +41,12 @@ export default function Profile() {
           <Field label="Current password" type="password" autoComplete="current-password" required value={cur} onChange={(e) => setCur(e.target.value)} />
           <Field label="New password (min 10 characters)" type="password" autoComplete="new-password" required minLength={10} value={next} onChange={(e) => setNext(e.target.value)} />
           {pw.isError && <ErrorNote message={(pw.error as Error).message} />}
-          <Button type="submit" variant="primary" busy={pw.isPending}>Change password</Button>
+          <Button type="submit" variant="primary" className="rounded-full" busy={pw.isPending}>Change password</Button>
         </form>
       </Card>
-      <Button variant="ghost" onClick={() => logout()}>Sign out</Button>
+      <div className="flex justify-center pt-1">
+        <Button variant="ghost" className="rounded-full text-danger hover:bg-danger/10 hover:text-danger" onClick={() => logout()}>Sign out</Button>
+      </div>
     </div>
   );
 }

@@ -1,18 +1,38 @@
-@import url("https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap");
 @import "tailwindcss";
 
-/*
- * LifeOps Design System v1
- * Product family: Maity / LifeOps
- * Personality: operational clarity, approachable collaboration.
- * Dark-first default; user preference continues to be controlled by prefs.ts.
- */
+/* ---------------------------------------------------------------------------
+   LifeOps design tokens
+   The palette is the existing LifeOps palette, unchanged. Typography, shape,
+   spacing and motion follow Apple platform conventions.
+--------------------------------------------------------------------------- */
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-sidebar: var(--sidebar);
+  --color-surface: var(--surface);
+  --color-surface2: var(--surface-2);
+  --color-surface3: var(--surface-3);
+  --color-elevated: var(--elevated);
+  --color-line: var(--line);
+  --color-border: var(--border);
+  --color-ink: var(--text);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accentfg: var(--accent-fg);
+  --color-danger: var(--danger);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-info: var(--info);
+  --color-neutral: var(--neutral);
+  --font-sans: var(--font-ui);
+  --font-mono: var(--font-code);
+}
 
 :root,
 [data-theme="dark"] {
   color-scheme: dark;
 
-  /* Graphite & Volt — core surfaces */
+  /* Palette: Graphite & Volt (unchanged values) */
   --bg: #17191C;
   --sidebar: #1C1F22;
   --surface: #262A2E;
@@ -21,19 +41,13 @@
   --elevated: #30363B;
   --line: #41484D;
   --border: #41484D;
-
-  /* Typography */
   --text: #F0F2EE;
   --muted: #A0A6A8;
   --subtle: #A0A6A8;
-
-  /* Volt accent */
   --accent: #B5E853;
   --accent-hover: #C4F276;
   --accent-fg: #17191C;
   --sage-soft: rgba(181, 232, 83, .14);
-
-  /* Semantic states */
   --success: #63C98B;
   --success-soft: rgba(99, 201, 139, .14);
   --warning: #E9B85C;
@@ -46,15 +60,12 @@
   --info: #75AFFF;
   --info-soft: rgba(117, 175, 255, .14);
   --neutral: #90999F;
-
-  /* Interaction */
   --focus: #B5E853;
   --overlay: rgba(10, 12, 14, .72);
-  --shadow: 0 16px 48px rgba(0, 0, 0, .34);
 
-  /* Typography */
-  --font-ui: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-code: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* Apple-style type: SF on Apple platforms, self-hosted Inter elsewhere. */
+  --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter Variable", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-code: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
   --text-xs: .75rem;
   --text-sm: .875rem;
   --text-md: 1rem;
@@ -63,20 +74,25 @@
   --tracking-tight: -.025em;
   --tracking-normal: 0;
 
-  /* Shape and motion */
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --radius-xl: 18px;
+  /* Continuous-corner inspired shape scale */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 22px;
   --radius-pill: 999px;
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, .22);
-  --shadow-md: 0 8px 24px rgba(0, 0, 0, .26);
-  --shadow-lg: 0 16px 48px rgba(0, 0, 0, .34);
-  --motion-fast: 120ms;
-  --motion-base: 180ms;
-  --motion-slow: 260ms;
-  --ease-standard: cubic-bezier(.2, .7, .2, 1);
-  --ease-enter: cubic-bezier(.16, 1, .3, 1);
+
+  /* Soft, layered depth rather than heavy drop shadows */
+  --shadow: 0 24px 60px rgba(0, 0, 0, .38);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, .18);
+  --shadow-md: 0 10px 28px rgba(0, 0, 0, .26);
+  --shadow-lg: 0 24px 60px rgba(0, 0, 0, .38);
+
+  /* Deliberate, short motion */
+  --motion-fast: 150ms;
+  --motion-base: 220ms;
+  --motion-slow: 320ms;
+  --ease-standard: cubic-bezier(.25, .1, .25, 1);
+  --ease-enter: cubic-bezier(.22, 1, .36, 1);
   --ease-exit: cubic-bezier(.4, 0, 1, 1);
   --ease-move: cubic-bezier(.45, 0, .2, 1);
   --ease-in-out: cubic-bezier(.65, 0, .35, 1);
@@ -84,7 +100,6 @@
 
 [data-theme="light"] {
   color-scheme: light;
-
   --bg: #f3f0e7;
   --surface: #fbf9f2;
   --surface-2: #ebe9df;
@@ -93,16 +108,13 @@
   --elevated: #e2e4d8;
   --line: #d7d7ca;
   --border: #d7d7ca;
-
   --text: #292b26;
   --muted: #6f7168;
   --subtle: #898b80;
-
   --accent: #71865d;
   --accent-hover: #5f754e;
   --accent-fg: #ffffff;
   --sage-soft: rgba(113, 134, 93, .12);
-
   --success: #367c4b;
   --success-soft: rgba(54, 124, 75, .10);
   --warning: #98620d;
@@ -115,935 +127,430 @@
   --info: #3e718a;
   --info-soft: rgba(62, 113, 138, .10);
   --neutral: #6f777c;
-
   --focus: #71865d;
   --overlay: rgba(25, 29, 23, .48);
-  --shadow: 0 16px 48px rgba(78, 99, 65, .14);
+  --shadow: 0 24px 60px rgba(41, 43, 38, .16);
+  --shadow-sm: 0 1px 2px rgba(41, 43, 38, .06);
+  --shadow-md: 0 10px 28px rgba(41, 43, 38, .10);
+  --shadow-lg: 0 24px 60px rgba(41, 43, 38, .16);
 }
 
-@theme inline {
-  --color-bg: var(--bg);
-  --color-sidebar: var(--sidebar);
-  --color-surface: var(--surface);
-  --color-surface2: var(--surface-2);
-  --color-elevated: var(--elevated);
-  --color-line: var(--line);
-  --color-border: var(--border);
-  --color-ink: var(--text);
-  --color-muted: var(--muted);
-  --color-accent: var(--accent);
-  --color-accentfg: var(--accent-fg);
-  --color-danger: var(--danger);
-  --font-sans: var(--font-ui);
-  --font-mono: var(--font-code);
-}
+/* ---------------------------------------------------------------------------
+   Base
+--------------------------------------------------------------------------- */
 
-html,
-body,
-#root {
-  height: 100%;
-}
-
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
-
-html {
-  background: var(--bg);
-  scrollbar-color: var(--line) var(--bg);
-  overflow-x: hidden;
-  overflow-y: auto;
-}
-
-body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font-family: var(--font-ui);
-  font-size: var(--text-md);
-  line-height: 1.5;
-  letter-spacing: var(--tracking-normal);
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  text-rendering: optimizeLegibility;
-  overflow-x: hidden;
-  overflow-wrap: anywhere;
-  transition: background-color var(--motion-slow) var(--ease-standard),
-              color var(--motion-slow) var(--ease-standard);
-}
-
-button,
-input,
-select,
-textarea {
-  font: inherit;
-}
-
-code,
-kbd,
-pre,
-samp {
-  font-family: var(--font-code);
-}
-
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-  margin: 0;
-  font-weight: 600;
-  letter-spacing: var(--tracking-tight);
-}
-
-::selection {
-  color: var(--accent-fg);
-  background: var(--accent);
-}
-
-:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-}
-
-button,
-a,
-input,
-select,
-textarea {
-  accent-color: var(--accent);
-}
-
-button,
-a {
-  -webkit-tap-highlight-color: transparent;
-}
-
-::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
-}
-
-::-webkit-scrollbar-track {
-  background: var(--bg);
-}
-
-::-webkit-scrollbar-thumb {
-  background: var(--line);
-  border: 2px solid var(--bg);
-  border-radius: var(--radius-pill);
-}
-
-/* Shared semantic utility hooks for future status badges and callouts. */
-.status-success { color: var(--success); background: var(--success-soft); }
-.status-warning { color: var(--warning); background: var(--warning-soft); }
-.status-danger { color: var(--danger); background: var(--danger-soft); }
-.status-info { color: var(--info); background: var(--info-soft); }
-
-/* Markdown content (knowledge base). react-markdown renders no raw HTML. */
-.md { font-size: .9rem; line-height: 1.65; }
-.md > * + * { margin-top: .85em; }
-.md h1 { font-size: 1.35rem; font-weight: 600; margin-top: 1.4em; }
-.md h2 { font-size: 1.15rem; font-weight: 600; margin-top: 1.3em; }
-.md h3 { font-size: 1rem; font-weight: 600; margin-top: 1.2em; }
-.md ul { list-style: disc; padding-left: 1.4em; }
-.md ol { list-style: decimal; padding-left: 1.4em; }
-.md li + li { margin-top: .25em; }
-.md a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
-.md code {
-  font-family: var(--font-code);
-  font-size: .85em;
-  background: var(--surface-2);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  padding: .1em .35em;
-}
-.md pre {
-  background: var(--surface-2);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  padding: .85em 1em;
-  overflow-x: auto;
-}
-.md pre code { background: none; border: 0; padding: 0; }
-.md blockquote { position: relative; border-left: 3px solid var(--accent); padding-left: 1em; color: var(--muted); }
-.md blockquote::before { content: "?"; position: absolute; left: -.52em; top: -.28em; color: var(--accent); font-size: 2.5rem; line-height: 1; font-weight: 700; }
-.md hr { border-color: var(--line); }
-.md table { border-collapse: collapse; }
-.md th, .md td { border: 1px solid var(--line); padding: .35em .7em; }
-
-@media (prefers-reduced-motion: reduce) {
+@layer base {
   *,
-  *::before,
-  *::after {
-    scroll-behavior: auto !important;
-    animation-duration: .01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: .01ms !important;
+  ::before,
+  ::after {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html {
+    height: 100%;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-ui);
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    overflow-wrap: break-word;
+  }
+
+  #root { min-height: 100%; }
+
+  h1, h2, h3, h4 {
+    margin: 0;
+    font-weight: 600;
+    letter-spacing: -.02em;
+    line-height: 1.2;
+  }
+
+  a { color: inherit; text-decoration: none; }
+
+  ::selection { background: color-mix(in srgb, var(--accent) 32%, transparent); }
+
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  input, select, textarea, button { font: inherit; }
+
+  /* iOS zooms a focused control whose text is under 16px. */
+  @media (pointer: coarse) {
+    input:not([type="checkbox"]):not([type="radio"]),
+    select,
+    textarea {
+      font-size: 16px;
+    }
+    button, a { touch-action: manipulation; }
   }
 }
 
-
-/* -------------------------------------------------------------------------- */
-/* LifeOps V2 — module-wide visual refinement                                 */
-/* Presentation only: no data, routing, API, or workflow behaviour changes.   */
-/* -------------------------------------------------------------------------- */
-
-:root {
-  --card-shadow: var(--shadow-sm), var(--shadow-md);
-  --card-shadow-hover: 0 12px 32px rgba(0, 0, 0, .34);
+/* Thin, unobtrusive scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--muted) 34%, transparent) transparent;
+}
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--muted) 32%, transparent);
+  background-clip: content-box;
 }
 
-[data-theme="light"] {
-  --card-shadow: 0 1px 2px rgba(78, 99, 65, .07), 0 8px 24px rgba(78, 99, 65, .08);
-  --card-shadow-hover: 0 12px 28px rgba(78, 99, 65, .14);
+/* Safe areas for notch, home indicator and landscape insets */
+.safe-top { padding-top: env(safe-area-inset-top); }
+.safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
+.safe-x {
+  padding-left: max(1rem, env(safe-area-inset-left));
+  padding-right: max(1rem, env(safe-area-inset-right));
+}
+@media (min-width: 768px) {
+  .safe-x {
+    padding-left: max(2rem, env(safe-area-inset-left));
+    padding-right: max(2rem, env(safe-area-inset-right));
+  }
 }
 
-/* Page titles: stronger hierarchy without making dense operational screens loud. */
-main h1 {
+/* ---------------------------------------------------------------------------
+   Page chrome
+--------------------------------------------------------------------------- */
+
+.lifeops-page-header h1 {
+  font-size: clamp(1.65rem, 1.4rem + 1.1vw, 2.1rem);
+  font-weight: 700;
   letter-spacing: -.035em;
-  line-height: 1.18;
+  line-height: 1.1;
 }
 
-main h2 {
-  letter-spacing: -.018em;
-}
-
-main p {
-  text-wrap: pretty;
-}
-
-/* Shared panels, including list wrappers, detail sections and admin cards. */
-main section.rounded-xl.border,
-main article.rounded-xl.border,
-main a.rounded-xl.border.bg-surface {
-  box-shadow: var(--card-shadow);
-  transition: border-color var(--motion-base) var(--ease-standard),
-              box-shadow var(--motion-base) var(--ease-standard),
-              background-color var(--motion-base) var(--ease-standard);
-}
-
-main a.rounded-xl.border.bg-surface:hover {
-  box-shadow: var(--card-shadow-hover);
-  transform: translateY(-1px);
-}
-
-/* Card headers read as a distinct, quiet section band. */
-main section > header {
-  min-height: 48px;
-  background: color-mix(in srgb, var(--surface-2) 28%, transparent);
-}
-
-main section > header h2 {
-  font-weight: 600;
-}
-
-/* Tables: clearer column headers, comfortable rows, consistent hover feedback. */
-main table {
-  border-collapse: separate;
-  border-spacing: 0;
-}
-
-main table thead {
-  background: color-mix(in srgb, var(--surface-2) 62%, transparent);
-}
-
-main table thead th {
-  padding-top: .8rem;
-  padding-bottom: .8rem;
+.lifeops-page-header p {
+  max-width: 46rem;
+  margin-top: .35rem;
+  font-size: .9375rem;
+  line-height: 1.5;
   color: var(--muted);
-  font-size: .75rem;
-  font-weight: 650;
-  letter-spacing: .045em;
-  text-transform: uppercase;
-  white-space: nowrap;
 }
 
-main table tbody td {
-  border-color: color-mix(in srgb, var(--line) 78%, transparent);
-  vertical-align: middle;
+.lifeops-detail-title {
+  font-size: clamp(1.35rem, 1.2rem + .7vw, 1.7rem);
+  font-weight: 700;
+  letter-spacing: -.03em;
+  line-height: 1.15;
 }
 
-main table tbody tr {
-  transition: background-color var(--motion-fast) ease;
+/* ---------------------------------------------------------------------------
+   Surfaces
+--------------------------------------------------------------------------- */
+
+.lifeops-card {
+  border-radius: var(--radius-xl);
+  border: 1px solid color-mix(in srgb, var(--line) 82%, transparent);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
 }
 
-main table tbody tr:hover {
-  background: color-mix(in srgb, var(--surface-2) 58%, transparent);
+.lifeops-card-header {
+  min-height: 48px;
+  padding: 12px 18px;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+  background: color-mix(in srgb, var(--surface) 94%, var(--bg));
 }
 
-/* Search, filters and form controls: consistent focus and contrast. */
-main input:not([type="checkbox"]):not([type="radio"]),
-main select,
-main textarea {
-  transition: border-color var(--motion-fast) ease,
-              box-shadow var(--motion-fast) ease,
-              background-color var(--motion-fast) ease;
+.lifeops-card-header h2 {
+  font-size: .9375rem;
+  font-weight: 600;
+  letter-spacing: -.01em;
 }
 
-main input:focus,
-main select:focus,
-main textarea:focus {
-  border-color: var(--focus) !important;
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 17%, transparent);
-  outline: none;
-}
-
-main input::placeholder,
-main textarea::placeholder {
-  color: var(--subtle);
-}
-
-/* Tabs and segmented filters retain their existing state logic, gain clarity. */
-main button.rounded-lg.px-3.py-1\.5.text-sm {
-  min-height: 34px;
-  transition: color var(--motion-fast) ease,
-              background-color var(--motion-fast) ease,
-              border-color var(--motion-fast) ease;
-}
-
-/* Catalog and knowledge cards get a calmer hover affordance. */
-main button.group.rounded-xl,
-main a.rounded-xl.border.border-line.bg-surface {
-  transition: transform var(--motion-base) var(--ease-standard),
-              border-color var(--motion-base) var(--ease-standard),
-              box-shadow var(--motion-base) var(--ease-standard);
-}
-
-main button.group.rounded-xl:hover {
-  border-color: color-mix(in srgb, var(--accent) 62%, var(--line));
-  box-shadow: var(--card-shadow-hover);
-  transform: translateY(-2px);
-}
-
-/* Kanban lanes and task cards gain depth without changing drag/drop behaviour. */
-main li[draggable="true"] {
-  box-shadow: 0 1px 2px rgba(104, 126, 88, .12);
-  transition: border-color var(--motion-fast) ease,
-              box-shadow var(--motion-fast) ease,
-              transform var(--motion-fast) ease;
-}
-
-main li[draggable="true"]:hover {
-  border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
-  box-shadow: var(--card-shadow);
-}
-
-/* Modal surfaces and empty states feel more intentional. */
-[role="dialog"] {
-  box-shadow: var(--shadow);
-}
-
-main .grid.place-items-center.px-6.py-14 {
-  min-height: 220px;
-}
-
-@media (max-width: 640px) {
-  main table thead th {
-    font-size: .64rem;
-  }
-
-  main section > header {
-    padding-left: 1rem;
-    padding-right: 1rem;
-  }
-
-  main section > div {
-    min-width: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  main section,
-  main article,
-  main a,
-  main button,
-  main li {
-    transform: none !important;
-  }
-}
-
-
-/* V2.1 brand refinement: portfolio palette, shared across both themes. */
-.lifeops-nav-link {
-  transition: color var(--motion-fast) var(--ease-standard),
-              background-color var(--motion-fast) var(--ease-standard),
-              box-shadow var(--motion-fast) var(--ease-standard);
-}
-.lifeops-nav-link:not([aria-current="page"]):hover {
-  color: var(--brand-tomato);
-}
-.lifeops-nav-link[aria-current="page"] {
-  color: var(--text);
-}
-.lifeops-nav-link[aria-current="page"]:hover {
-  color: var(--brand-tomato);
-}
-.lifeops-nav-link:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-}
-
-/* Incident KPI: neutral card, selective tomato emphasis only. */
-.metric-card--incident .metric-icon {
-  color: var(--brand-tomato);
-}
-.metric-card--incident .metric-value {
-  color: var(--brand-tomato);
-}
-.metric-card--incident:hover {
-  border-color: color-mix(in srgb, var(--brand-tomato) 58%, var(--line));
-}
-.metric-card--incident:hover .metric-arrow {
-  color: var(--brand-tomato);
-}
-
-
-/* Shared polish: one hue for depth, one fade for overlays, and reliable keyboard focus. */
-.lifeops-overlay { background: var(--overlay); backdrop-filter: blur(10px); animation: lifeops-fade-in var(--motion-base) var(--ease-standard) both; }
-@keyframes lifeops-fade-in { from { opacity: 0; } to { opacity: 1; } }
-.theme-warp { position: fixed; z-index: 100; inset: -18%; pointer-events: none; border-radius: 47% 53% 58% 42% / 54% 44% 56% 46%; transform: scale(.04) rotate(-8deg); opacity: .98; animation: lifeops-theme-warp 720ms cubic-bezier(.18, .82, .24, 1) both; }
-.theme-warp--dark { background: #17191C; box-shadow: 0 0 120px rgba(181, 232, 83, .22); }
-.theme-warp--light { background: #f3f0e7; box-shadow: 0 0 120px rgba(113, 134, 93, .18); }
-@keyframes lifeops-theme-warp {
-  0% { transform: scale(.04) rotate(-8deg); border-radius: 47% 53% 58% 42% / 54% 44% 56% 46%; }
-  42% { transform: scale(.92) rotate(4deg); border-radius: 61% 39% 46% 54% / 41% 58% 42% 59%; }
-  100% { transform: scale(1.18) rotate(0deg); border-radius: 50%; opacity: 0; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .theme-warp { animation-duration: 1ms; opacity: 0; }
-}
-
-/* Composable interaction primitives from components/ui.tsx. */
-.lifeops-tilt-card {
-  --tilt-x: 0deg; --tilt-y: 0deg;
-  transform: perspective(900px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
-  transition: transform var(--motion-base) var(--ease-standard);
-  transform-style: preserve-3d;
-}
-.lifeops-number-pop { display: inline-block; animation: lifeops-pop var(--motion-slow) var(--ease-standard); }
-.lifeops-text-swap, .lifeops-icon-swap { display: inline-grid; vertical-align: middle; overflow: hidden; }
-.lifeops-text-swap > *, .lifeops-icon-swap > * { grid-area: 1 / 1; transition: transform var(--motion-base) var(--ease-standard), opacity var(--motion-base) var(--ease-standard); }
-.lifeops-text-swap > :last-child, .lifeops-icon-swap > :last-child { opacity: 0; transform: translateY(100%); }
-.lifeops-text-swap.is-active > :first-child, .lifeops-icon-swap.is-active > :first-child { opacity: 0; transform: translateY(-100%); }
-.lifeops-text-swap.is-active > :last-child, .lifeops-icon-swap.is-active > :last-child { opacity: 1; transform: translateY(0); }
-.lifeops-confetti { position: absolute; inset: 50%; pointer-events: none; }
-.lifeops-confetti i { --angle: calc(var(--confetti-i) * 30deg); position: absolute; width: 5px; height: 9px; border-radius: 2px; background: var(--accent); opacity: 0; }
-.lifeops-confetti.is-active i { animation: lifeops-confetti .65s var(--ease-standard) both; animation-delay: calc(var(--confetti-i) * 12ms); }
-.lifeops-gooey-plus { position: relative; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border: 1px solid var(--line); border-radius: 50%; color: var(--accent-fg); background: var(--accent); transition: transform var(--motion-base) var(--ease-standard), border-radius var(--motion-base) var(--ease-standard); }
-.lifeops-gooey-plus:hover { transform: scale(1.08); border-radius: 35%; }
-.lifeops-success-check { display: inline-grid; place-items: center; border-radius: 50%; color: var(--success); background: var(--success-soft); }
-.lifeops-success-check svg { width: 70%; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
-.lifeops-success-check path { stroke-dasharray: 24; stroke-dashoffset: 24; }
-.lifeops-success-check.is-complete path { animation: lifeops-check .45s var(--ease-standard) forwards; }
-.lifeops-avatar-group { display: flex; align-items: center; padding-left: 8px; }
-.lifeops-avatar-group > span { margin-left: -8px; border: 2px solid var(--surface); border-radius: 50%; transition: transform var(--motion-fast) var(--ease-standard); }
-.lifeops-avatar-group > span:hover { transform: translateY(-4px) scale(1.12); z-index: 10 !important; }
-.lifeops-avatar-more { min-width: 32px; height: 32px; display: grid; place-items: center; background: var(--surface-2); color: var(--muted); font-size: .72rem; }
-.lifeops-card-stack { position: relative; }
-.lifeops-card-stack > * { position: relative; z-index: calc(10 - var(--stack-i)); transition: transform var(--motion-base) var(--ease-standard); }
-.lifeops-card-stack > * + * { margin-top: -1.2rem; transform: translateY(calc(var(--stack-i) * -3px)) scale(calc(1 - var(--stack-i) * .025)); }
-.lifeops-card-stack:hover > * + * { transform: translateY(calc(var(--stack-i) * 2px)) scale(1); }
-.lifeops-error-shake.is-shaking { animation: lifeops-shake .38s ease-in-out; }
-.lifeops-input-clear { position: relative; display: block; }
-.lifeops-input-clear input { width: 100%; padding-right: 2.2rem; }
-.lifeops-input-clear button { position: absolute; right: .45rem; top: 50%; display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border: 0; border-radius: 50%; color: var(--muted); background: transparent; transform: translateY(-50%); }
-.lifeops-input-clear button:hover { color: var(--ink, var(--text)); background: var(--surface-2); }
-.lifeops-input-clear svg { width: .85rem; }
-.lifeops-skeleton { position: relative; overflow: hidden; background: var(--surface-2); }
-.lifeops-skeleton--text { height: 1em; border-radius: var(--radius-sm); }
-.lifeops-skeleton--circular { border-radius: 50%; aspect-ratio: 1; }
-.lifeops-skeleton--rectangular { border-radius: var(--radius-md); }
-.lifeops-skeleton.is-shimmering::after, .lifeops-organic-shimmer::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 25%, color-mix(in srgb, var(--text) 12%, transparent) 50%, transparent 75%); transform: translateX(-100%); animation: lifeops-shimmer 1.45s infinite; }
-.lifeops-skeleton.is-revealing { animation: lifeops-reveal .45s var(--ease-standard) both; }
-.lifeops-shimmer-text { color: transparent; background: linear-gradient(100deg, var(--muted), var(--text), var(--muted)); background-size: 200% auto; background-clip: text; -webkit-background-clip: text; animation: lifeops-shimmer 2.2s linear infinite; }
-.lifeops-organic-shimmer { position: relative; display: inline-block; overflow: hidden; border-radius: 40% 60% 55% 45%; }
-.lifeops-like-button, .lifeops-learn-more { display: inline-flex; align-items: center; gap: .45rem; border: 0; color: var(--muted); background: transparent; transition: color var(--motion-fast) ease, transform var(--motion-fast) ease; }
-.lifeops-like-button:hover, .lifeops-like-button.is-liked { color: var(--danger); }
-.lifeops-like-button.is-liked span { animation: lifeops-pop var(--motion-base) var(--ease-standard); }
-.lifeops-learn-more:hover { color: var(--accent); transform: translateX(3px); }
-.lifeops-learn-more span { transition: transform var(--motion-fast) ease; }
-.lifeops-learn-more:hover span { transform: translate(2px, -2px); }
-.lifeops-checkbox-check { display: inline-flex; align-items: center; gap: .5rem; cursor: pointer; }
-.lifeops-checkbox-check input { position: absolute; opacity: 0; }
-.lifeops-checkbox-check > span { display: grid; place-items: center; width: 1.1rem; height: 1.1rem; border: 1px solid var(--line); border-radius: 4px; color: var(--accent-fg); transition: background var(--motion-fast) ease, border-color var(--motion-fast) ease; }
-.lifeops-checkbox-check input:checked + span { border-color: var(--accent); background: var(--accent); }
-.lifeops-checkbox-check svg { width: .8rem; fill: none; stroke: currentColor; stroke-width: 2.5; opacity: 0; transform: scale(.5); transition: opacity var(--motion-fast) ease, transform var(--motion-fast) ease; }
-.lifeops-checkbox-check input:checked + span svg { opacity: 1; transform: scale(1); }
-@keyframes lifeops-pop { 0% { opacity: 0; transform: scale(.65); } 70% { transform: scale(1.12); } 100% { opacity: 1; transform: scale(1); } }
-@keyframes lifeops-confetti { 0% { opacity: 1; transform: rotate(var(--angle)) translateY(0); } 100% { opacity: 0; transform: rotate(var(--angle)) translateY(-48px) translateX(calc((var(--confetti-i) - 6) * 7px)); } }
-@keyframes lifeops-check { to { stroke-dashoffset: 0; } }
-@keyframes lifeops-shake { 20% { transform: translateX(-5px); } 40% { transform: translateX(5px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(3px); } }
-@keyframes lifeops-shimmer { to { transform: translateX(100%); background-position: 200% center; } }
-@keyframes lifeops-reveal { from { opacity: 0; clip-path: inset(0 0 100%); } to { opacity: 1; clip-path: inset(0); } }
-.lifeops-menu { will-change: opacity, transform; }
-.lifeops-menu-enter { animation: lifeops-menu-enter 150ms var(--ease-standard) both; }
-@keyframes lifeops-menu-enter {
-  from { opacity: 0; transform: translateY(-4px) scale(.97); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
-}
-.lifeops-menu-enter-above { animation-name: lifeops-menu-enter-above; }
-@keyframes lifeops-menu-enter-above {
-  from { opacity: 0; transform: translateY(4px) scale(.97); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
-}
-.lifeops-menu-exit { animation: lifeops-menu-exit 140ms var(--ease-standard) both; pointer-events: none; }
-@keyframes lifeops-menu-exit {
-  from { opacity: 1; transform: translateY(0) scale(1); }
-  to { opacity: 0; transform: translateY(-3px) scale(.97); }
-}
-.lifeops-menu-exit.lifeops-menu-enter-above { animation-name: lifeops-menu-exit-above; }
-@keyframes lifeops-menu-exit-above {
-  from { opacity: 1; transform: translateY(0) scale(1); }
-  to { opacity: 0; transform: translateY(3px) scale(.97); }
-}
-.lifeops-quick-trigger {
-  position: relative;
-  overflow: hidden;
-  transition: transform var(--motion-base) var(--ease-standard),
-              box-shadow var(--motion-base) var(--ease-standard);
-}
-.lifeops-quick-trigger::before {
-  position: absolute;
-  inset: -70%;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--accent) 42%, transparent);
-  content: "";
-  opacity: 0;
-  transform: scale(.2);
-  transition: opacity var(--motion-base) var(--ease-standard),
-              transform 260ms var(--ease-standard);
-}
-.lifeops-quick-trigger:hover::before,
-.lifeops-quick-trigger.is-open::before { opacity: 1; transform: scale(1); }
-.lifeops-quick-trigger.is-open {
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 16%, transparent);
-}
-.lifeops-quick-trigger svg {
-  position: relative;
-  z-index: 1;
-  transition: transform var(--motion-base) var(--ease-standard);
-}
-.lifeops-quick-trigger.is-open svg { transform: rotate(45deg); }
-.lifeops-quick-menu {
-  overflow: visible;
-  animation-duration: 180ms;
-}
-.lifeops-quick-item {
-  opacity: 0;
-  transform: translateY(-5px) scale(.98);
-  animation: lifeops-quick-reveal 180ms var(--ease-standard) var(--quick-delay) both;
-}
-@keyframes lifeops-quick-reveal {
-  to { opacity: 1; transform: translateY(0) scale(1); }
-}
-.lifeops-notification-menu > div > div:last-child > button {
-  animation: lifeops-notification-reveal 180ms var(--ease-standard) both;
-}
-@keyframes lifeops-notification-reveal {
-  from { opacity: 0; transform: translateX(6px); }
-  to { opacity: 1; transform: translateX(0); }
-}
-button, a, input, select, textarea { transition-timing-function: var(--ease-standard); }
-main input:focus, main select:focus, main textarea:focus { border-color: var(--focus) !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 17%, transparent); }
-main input:focus-visible, main select:focus-visible, main textarea:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--focus) !important; outline-offset: 2px; }
-button, a { white-space: nowrap; }
-@media (max-width: 640px) { .min-w-48 { min-width: 0; } }
-
-/* -------------------------------------------------------------------------- */
-/* Small interaction primitives                                                */
-/* -------------------------------------------------------------------------- */
+/* ---------------------------------------------------------------------------
+   Controls
+--------------------------------------------------------------------------- */
 
 .lifeops-button {
-  position: relative;
-  isolation: isolate;
-  transform: translate3d(var(--button-magnetic-x, 0px), var(--button-magnetic-y, 0px), 0);
-  transition: transform var(--motion-fast) var(--ease-standard),
-              border-color var(--motion-fast) var(--ease-standard),
-              background-color var(--motion-fast) var(--ease-standard),
-              box-shadow var(--motion-fast) var(--ease-standard);
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+  transition:
+    transform var(--motion-fast) var(--ease-standard),
+    background-color var(--motion-fast) ease,
+    border-color var(--motion-fast) ease,
+    color var(--motion-fast) ease,
+    opacity var(--motion-fast) ease;
 }
-
-/* The glow is painted inside the button, so hover never changes its layout. */
-.lifeops-button::before {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  border-radius: inherit;
-  background: radial-gradient(circle at var(--button-pointer-x, 50%) var(--button-pointer-y, 50%),
-    color-mix(in srgb, var(--accent) 18%, transparent), transparent 58%);
-  content: "";
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity var(--motion-fast) var(--ease-standard);
-}
-.lifeops-button:hover:not(:disabled) {
-  transform: translate3d(var(--button-magnetic-x, 0px), calc(var(--button-magnetic-y, 0px) - 1px), 0);
-}
-.lifeops-button:hover:not(:disabled)::before {
-  opacity: 1;
-}
-.lifeops-button:active:not(:disabled) {
-  transform: translate3d(var(--button-magnetic-x, 0px), var(--button-magnetic-y, 0px), 0) scale(.985);
-}
+.lifeops-button:active:not(:disabled) { transform: scale(.97); }
 
 .lifeops-hold-delete {
-  min-height: 2.25rem;
-  border: 1px solid color-mix(in srgb, var(--danger) 55%, var(--line));
+  position: relative;
+  overflow: hidden;
+  min-height: 44px;
+  padding: 0 14px;
   border-radius: var(--radius-md);
-  background: var(--danger-soft);
+  border: 1px solid color-mix(in srgb, var(--danger) 45%, var(--line));
+  background: color-mix(in srgb, var(--danger) 9%, var(--surface));
   color: var(--danger);
-  padding: .5rem .875rem;
-  font-size: .875rem;
   font-weight: 500;
-  transition: background-color var(--motion-fast) var(--ease-standard),
-              border-color var(--motion-fast) var(--ease-standard),
-              transform var(--motion-fast) var(--ease-standard);
+  white-space: nowrap;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: none;
 }
 .lifeops-hold-delete::before {
+  content: "";
   position: absolute;
   inset: 0;
   width: var(--hold-progress, 0%);
-  background: color-mix(in srgb, var(--danger) 24%, transparent);
-  content: "";
-  pointer-events: none;
+  background: color-mix(in srgb, var(--danger) 20%, transparent);
   transition: width 16ms linear;
 }
-.lifeops-hold-delete:hover:not(:disabled) {
-  border-color: var(--danger);
-  background: color-mix(in srgb, var(--danger-soft) 80%, var(--surface-2));
-}
+.lifeops-hold-delete:hover:not(:disabled) { background: color-mix(in srgb, var(--danger) 13%, var(--surface)); }
 .lifeops-hold-delete:active:not(:disabled),
-.lifeops-hold-delete[data-holding="true"] {
-  transform: scale(.985);
-}
-.lifeops-hold-delete:disabled {
-  cursor: not-allowed;
-  opacity: .5;
-}
+.lifeops-hold-delete[data-holding="true"] { transform: scale(.98); }
+.lifeops-hold-delete:disabled { opacity: .5; }
 
-/* Skeleton keeps the eventual content geometry while it is loading. */
-.lifeops-skeleton {
-  min-height: .75rem;
-  border-radius: var(--radius-sm);
-  background: linear-gradient(100deg, var(--surface-2) 25%, var(--surface-3) 42%, var(--surface-2) 60%);
-  background-size: 220% 100%;
-  animation: lifeops-skeleton-shimmer 1.35s var(--ease-standard) infinite;
+.toggle-squash {
+  width: 1.05rem;
+  height: 1.05rem;
+  accent-color: var(--accent);
+  transition: transform var(--motion-fast) var(--ease-standard);
 }
-.lifeops-skeleton--text { width: 100%; height: 1em; }
-.lifeops-skeleton--circular { width: 2.5rem; height: 2.5rem; border-radius: 50%; }
-.lifeops-skeleton--rectangular { min-height: 5rem; }
-@keyframes lifeops-skeleton-shimmer {
-  from { background-position: 100% 0; }
-  to { background-position: -100% 0; }
-}
+.toggle-squash:active { transform: scale(.9); }
 
-/* Use this on a tab-list container; the active pill glides instead of popping. */
-.tab-pill,
-.lifeops-tab-pill {
-  position: relative;
-  isolation: isolate;
+/* Segmented / filter pills */
+.tab-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 0 14px;
   border: 1px solid transparent;
   border-radius: var(--radius-pill);
-  transition: color var(--motion-fast) var(--ease-standard),
-              background-color var(--motion-fast) var(--ease-standard),
-              border-color var(--motion-fast) var(--ease-standard),
-              transform var(--motion-fast) var(--ease-standard);
+  color: var(--muted);
+  font-size: .875rem;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background-color var(--motion-fast) ease, color var(--motion-fast) ease, border-color var(--motion-fast) ease;
 }
-.tab-pill::before,
-.lifeops-tab-pill::before {
-  position: absolute;
-  z-index: -1;
-  inset: 2px;
-  border-radius: inherit;
-  background: var(--surface-2);
-  content: "";
-  opacity: 0;
-  transform: scaleX(.82);
-  transition: opacity var(--motion-base) var(--ease-standard),
-              transform var(--motion-base) var(--ease-standard);
-}
-.tab-pill[aria-selected="true"],
-.tab-pill[aria-current="page"],
-.lifeops-tab-pill[aria-selected="true"],
-.lifeops-tab-pill[aria-current="page"],
-.tab-pill.is-active,
-.lifeops-tab-pill.is-active {
+.tab-pill:hover { color: var(--text); }
+.tab-pill-active {
+  border-color: color-mix(in srgb, var(--line) 70%, transparent);
+  background: var(--surface);
   color: var(--text);
-}
-.tab-pill[aria-selected="true"]::before,
-.tab-pill[aria-current="page"]::before,
-.lifeops-tab-pill[aria-selected="true"]::before,
-.lifeops-tab-pill[aria-current="page"]::before,
-.tab-pill.is-active::before,
-.lifeops-tab-pill.is-active::before {
-  opacity: 1;
-  transform: scaleX(1);
-}
-.tab-pill:hover:not(:disabled),
-.lifeops-tab-pill:hover:not(:disabled) { color: var(--text); }
-.tab-pill:active:not(:disabled),
-.lifeops-tab-pill:active:not(:disabled) { transform: scale(.96); }
-
-@media (prefers-reduced-motion: reduce) {
-  .lifeops-button,
-  .lifeops-hold-delete,
-  .tab-pill,
-  .lifeops-tab-pill,
-  .lifeops-skeleton {
-    animation: none;
-    transition: none;
-  }
+  box-shadow: var(--shadow-sm);
 }
 
+/* ---------------------------------------------------------------------------
+   Navigation
+--------------------------------------------------------------------------- */
 
-/* Interaction layer: restrained, purposeful motion. */
-.lifeops-button { position: relative; isolation: isolate; overflow: hidden; transform: translate3d(0, 0, 0); }
-.lifeops-button::before { content: ""; position: absolute; z-index: -1; left: var(--button-pointer-x, 50%); top: var(--button-pointer-y, 50%); width: 140%; aspect-ratio: 1; border-radius: 50%; background: color-mix(in srgb, var(--accent) 22%, transparent); transform: translate(-50%, -50%) scale(.02); opacity: 0; transition: transform 320ms var(--ease-standard), opacity 220ms var(--ease-standard); pointer-events: none; }
-.lifeops-button:hover::before { transform: translate(-50%, -50%) scale(1); opacity: 1; }
-.lifeops-button:active { transform: translateY(1px) scale(.985); }
-.lifeops-hold-delete { min-height: 36px; border: 1px solid color-mix(in srgb, var(--danger) 55%, var(--line)); border-radius: var(--radius-md); padding: .5rem .75rem; color: var(--danger); background: color-mix(in srgb, var(--danger) 8%, var(--surface)); white-space: nowrap; }
-.lifeops-hold-delete::before { content: ""; position: absolute; inset: 0; width: var(--hold-progress, 0%); background: color-mix(in srgb, var(--danger) 20%, transparent); transition: width 16ms linear; }
-.lifeops-hold-delete:hover { background: color-mix(in srgb, var(--danger) 13%, var(--surface)); }
-.lifeops-skeleton { border-radius: var(--radius-sm); background: linear-gradient(100deg, var(--surface-2) 25%, var(--surface-3) 37%, var(--surface-2) 63%); background-size: 400% 100%; animation: lifeops-skeleton-shimmer 1.35s var(--ease-standard) infinite; }
-@keyframes lifeops-skeleton-shimmer { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
-.tab-pill { position: relative; border: 1px solid transparent; transition: color var(--motion-base) var(--ease-standard), background-color var(--motion-base) var(--ease-standard), border-color var(--motion-base) var(--ease-standard), transform var(--motion-fast) var(--ease-standard); }
-.tab-pill-active { border-color: var(--line); background: var(--surface-2); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text) 8%, transparent); }
-.tab-pill:active, .toggle-squash:active { transform: scale(.97); }
-input[type="checkbox"] { transition: transform var(--motion-fast) var(--ease-standard), accent-color var(--motion-fast) var(--ease-standard); }
-input[type="checkbox"]:active { transform: scale(.9, .82); }
-.velocity-tilt { transition: transform var(--motion-base) var(--ease-standard), border-color var(--motion-base) var(--ease-standard), box-shadow var(--motion-base) var(--ease-standard); transform: perspective(900px) rotateX(0deg) rotateY(0deg) translateY(0); transform-style: preserve-3d; }
-.velocity-tilt:hover { transform: perspective(900px) rotateX(.6deg) rotateY(-.6deg) translateY(-2px); box-shadow: var(--shadow-md); }
-@media (prefers-reduced-motion: reduce) { .lifeops-skeleton { animation: none; } .velocity-tilt, .lifeops-button { transition: none; } }
-
-/* -------------------------------------------------------------------------- */
-/* Motion refinement — purposeful state change, restrained interaction        */
-/* -------------------------------------------------------------------------- */
-.lifeops-button {
-  transition:
-    transform var(--motion-fast) var(--ease-standard),
-    color var(--motion-fast) var(--ease-standard),
-    border-color var(--motion-fast) var(--ease-standard),
-    background-color var(--motion-fast) var(--ease-standard),
-    box-shadow var(--motion-fast) var(--ease-standard);
+.lifeops-nav-link {
+  position: relative;
+  border-radius: var(--radius-md);
+  transition: background-color var(--motion-fast) ease, color var(--motion-fast) ease;
 }
-.lifeops-button:hover:not(:disabled) {
-  box-shadow: 0 3px 12px color-mix(in srgb, var(--accent) 12%, transparent);
-}
-.lifeops-button:active:not(:disabled) {
-  transform: translate3d(var(--button-magnetic-x, 0px), 1px, 0) scale(.975, .96);
-  transition-duration: 70ms;
-}
-
-/* The panel and scrim enter together; the tiny overshoot is reserved for this
-   important state change. */
-.lifeops-overlay { animation: lifeops-overlay-in var(--motion-base) var(--ease-enter) both; }
-.lifeops-modal-panel {
-  animation: lifeops-modal-in var(--motion-slow) var(--ease-enter) both;
-  transform-origin: 50% 100%;
-}
-@keyframes lifeops-overlay-in { from { opacity: 0; } to { opacity: 1; } }
-@keyframes lifeops-modal-in {
-  from { opacity: 0; transform: translateY(12px) scale(.985); }
-  65% { opacity: 1; transform: translateY(-1px) scale(1.002); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
-}
-@media (min-width: 641px) {
-  .lifeops-modal-panel { transform-origin: 50% 50%; }
-}
-
-/* Pointer following stays interruptible: transitions, not a competing
-   animation, handle every direction change. */
-.lifeops-tilt-card {
-  transition: transform var(--motion-slow) var(--ease-standard);
-  will-change: transform;
-}
-.lifeops-tilt-card:hover { transition-duration: 90ms; }
-
-.lifeops-number-pop {
-  animation: lifeops-number-pop var(--motion-base) var(--ease-enter) both;
-  transform-origin: 50% 75%;
-}
-@keyframes lifeops-number-pop {
-  from { opacity: .35; transform: translateY(4px) scale(.92); }
-  70% { opacity: 1; transform: translateY(-1px) scale(1.025); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
-}
-
-/* Text/icon swaps use a small diagonal arc, with opacity as the secondary
-   action. Transitions make rapid toggles settle at the latest state. */
-.lifeops-text-swap > *, .lifeops-icon-swap > * {
-  transition: transform var(--motion-base) var(--ease-standard), opacity var(--motion-fast) linear;
-}
-.lifeops-text-swap > :last-child, .lifeops-icon-swap > :last-child {
-  transform: translate3d(4px, 100%, 0);
-}
-.lifeops-text-swap.is-active > :first-child, .lifeops-icon-swap.is-active > :first-child {
-  transform: translate3d(-4px, -100%, 0);
-}
-
-/* Celebration is intentionally the most exaggerated primitive. */
-.lifeops-confetti.is-active i { animation: lifeops-confetti .62s var(--ease-enter) both; }
-@keyframes lifeops-confetti {
-  0% { opacity: 0; transform: rotate(var(--angle)) translateY(3px) scale(.6); }
-  12% { opacity: 1; transform: rotate(var(--angle)) translateY(-4px) scale(1); }
-  100% {
-    opacity: 0;
-    transform: rotate(var(--angle)) translateY(-48px)
-      translateX(calc((var(--confetti-i) - 6) * 7px)) rotate(160deg);
-  }
-}
-
-.lifeops-error-shake.is-shaking { animation: lifeops-error-shake 280ms var(--ease-standard) both; }
-@keyframes lifeops-error-shake {
-  0%, 100% { transform: translateX(0); }
-  25% { transform: translateX(-4px); }
-  50% { transform: translateX(4px); }
-  75% { transform: translateX(-2px); }
-}
-
-.lifeops-skeleton.is-shimmering::after { animation: lifeops-shimmer 1.8s linear infinite; }
-.lifeops-skeleton.is-revealing { animation: lifeops-reveal var(--motion-slow) var(--ease-enter) both; }
-.lifeops-skeleton:not(.is-shimmering):not(.is-revealing) { animation: none; }
-
-/* Menus stay attached to their placement edge. Translation, rather than
-   scale-from-zero, keeps the interaction calm and remains interruptible. */
-.lifeops-menu-enter, .lifeops-menu-exit {
-  animation-duration: 120ms;
-  animation-fill-mode: both;
-}
-.lifeops-menu-enter, .lifeops-menu-exit { animation-timing-function: var(--ease-enter); }
-
-@keyframes lifeops-menu-enter {
-  from { opacity: 0; transform: translate3d(var(--menu-shift-x), var(--menu-shift-y), 0); }
-  to { opacity: 1; transform: translate3d(0, 0, 0); }
-}
-@keyframes lifeops-menu-exit {
-  from { opacity: 1; transform: translate3d(0, 0, 0); }
-  to { opacity: 0; transform: translate3d(var(--menu-shift-x), var(--menu-shift-y), 0); }
-}
-
-@media (hover: none), (pointer: coarse) {
-  /* Touch has no useful hover state; avoid sticky tooltip/menu affordances. */
-  .lifeops-menu button:hover,
-  .lifeops-nav-link:hover,
-  .lifeops-quick-trigger:hover::before {
-    background: transparent;
-    color: inherit;
-    opacity: 1;
-    transform: none;
-  }
-  .lifeops-quick-trigger:hover {
-    box-shadow: none;
-    opacity: 1;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .lifeops-overlay,
-  .lifeops-modal-panel,
-  .lifeops-number-pop,
-  .lifeops-confetti.is-active i,
-  .lifeops-error-shake.is-shaking,
-  .lifeops-skeleton.is-revealing,
-  .lifeops-menu-enter,
-  .lifeops-menu-exit { animation: none !important; }
-  .lifeops-tilt-card,
-  .lifeops-text-swap > *,
-  .lifeops-icon-swap > *,
-  .lifeops-button,
-  .lifeops-skeleton.is-shimmering::after { transition: none !important; }
-  .lifeops-confetti i { opacity: 0 !important; }
-}
-
-/* Final interaction contract for shared primitives. Keep state changes
-   interruptible: transitions replace competing keyframes for pointer-following
-   and toggled controls, while deliberate entrances remain short and cancelable. */
-.lifeops-button {
-  transition-timing-function: var(--ease-move);
-  will-change: transform;
-}
-.lifeops-button:active:not(:disabled) {
-  transform: translate3d(var(--button-magnetic-x, 0px), 0, 0);
+.lifeops-nav-link[aria-current="page"] {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--text);
+  font-weight: 600;
   box-shadow: none;
 }
-.lifeops-button[data-pointer-pressed="true"]:not(:disabled) {
-  transform: translate3d(var(--button-magnetic-x, 0px), 1px, 0) scale(.97);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, .18);
-  transition-duration: 70ms;
-}
-.lifeops-button::before {
-  transition-timing-function: var(--ease-enter);
+.lifeops-nav-link[aria-current="page"] svg { color: var(--accent); }
+.lifeops-nav-link:not([aria-current="page"]):hover {
+  background: color-mix(in srgb, var(--surface-2) 60%, transparent);
+  color: var(--text);
 }
 
-/* Only the two icon layers blur during a swap; text swaps stay crisp. */
-.lifeops-icon-swap > * {
-  filter: blur(0);
-  transition: transform var(--motion-fast) var(--ease-move),
-              opacity var(--motion-fast) var(--ease-enter),
-              filter var(--motion-fast) var(--ease-enter);
-}
-.lifeops-icon-swap > :last-child { filter: blur(4px); }
-.lifeops-icon-swap.is-active > :first-child { filter: blur(4px); }
-.lifeops-icon-swap.is-active > :last-child { filter: blur(0); }
+/* ---------------------------------------------------------------------------
+   Loading
+--------------------------------------------------------------------------- */
 
-/* Consumers can opt into a chained stagger without JS timers. */
-.lifeops-stagger > * {
-  animation-delay: calc(var(--stagger-index, 0) * var(--stagger-step, 40ms));
+.lifeops-skeleton {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
 }
-.lifeops-card-stack > * {
-  transition-timing-function: var(--ease-in-out);
+.lifeops-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(100deg, transparent 22%, color-mix(in srgb, var(--text) 9%, transparent) 50%, transparent 78%);
+  animation: lifeops-shimmer 1.4s var(--ease-standard) infinite;
+}
+.lifeops-skeleton--text { width: 100%; height: 1em; }
+.lifeops-skeleton--circular { border-radius: 50%; aspect-ratio: 1; }
+.lifeops-skeleton--rectangular { border-radius: var(--radius-md); min-height: 5rem; }
+.lifeops-skeleton.is-revealing { animation: lifeops-fade-in var(--motion-slow) var(--ease-standard) both; }
+
+/* ---------------------------------------------------------------------------
+   Overlays, sheets and menus
+--------------------------------------------------------------------------- */
+
+.lifeops-overlay {
+  background: var(--overlay);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  animation: lifeops-fade-in var(--motion-base) var(--ease-standard) both;
 }
 
-/* Moving UI uses ease-in-out; entrances/exits keep their directional easing. */
-.lifeops-tilt-card,
-.lifeops-card-stack > *,
-.lifeops-tab-pill::before {
-  transition-timing-function: var(--ease-in-out);
+.lifeops-modal-panel {
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--line) 72%, transparent);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
+  animation: lifeops-sheet-up var(--motion-slow) var(--ease-enter) both;
 }
-.lifeops-menu-enter { animation-timing-function: var(--ease-enter); }
-.lifeops-menu-exit { animation-timing-function: var(--ease-exit); }
-.lifeops-nav-link { transition: none; }
+@media (min-width: 640px) {
+  .lifeops-modal-panel { animation-name: lifeops-modal-in; }
+}
 
-/* Hover is a mouse affordance, never a touch requirement. */
-@media (hover: none) {
-  .lifeops-button:hover:not(:disabled),
-  .lifeops-button:hover:not(:disabled)::before,
-  .lifeops-hold-delete:hover:not(:disabled),
-  .lifeops-quick-trigger:hover::before,
-  .lifeops-gooey-plus:hover,
-  .lifeops-avatar-group > span:hover,
-  .lifeops-input-clear button:hover,
-  .lifeops-like-button:hover,
-  .lifeops-learn-more:hover,
-  .lifeops-learn-more:hover span,
-  .lifeops-nav-link:hover,
-  .tab-pill:hover:not(:disabled),
-  .lifeops-tab-pill:hover:not(:disabled) {
-    transform: none;
-    box-shadow: none;
-  }
-  .lifeops-button:hover:not(:disabled)::before { opacity: 0; }
+.lifeops-menu {
+  border-radius: var(--radius-lg);
+  border: 1px solid color-mix(in srgb, var(--line) 72%, transparent);
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  backdrop-filter: blur(20px) saturate(1.6);
+  box-shadow: var(--shadow-lg);
+}
+.lifeops-menu-enter { animation: lifeops-menu-enter var(--motion-base) var(--ease-enter) both; }
+.lifeops-menu-exit { animation: lifeops-menu-exit 120ms var(--ease-exit) both; pointer-events: none; }
+
+.lifeops-quick-trigger { border-radius: 50%; }
+.lifeops-quick-trigger svg { transition: transform var(--motion-base) var(--ease-standard); }
+.lifeops-quick-trigger.is-open svg { transform: rotate(45deg); }
+.lifeops-quick-item {
+  animation: lifeops-fade-in var(--motion-base) var(--ease-standard) both;
+  animation-delay: var(--quick-delay, 0ms);
+}
+
+/* The mobile "More" sheet is a true iOS sheet with a drag affordance. */
+.lifeops-sheet {
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--line) 72%, transparent);
+  border-bottom: 0;
+  box-shadow: var(--shadow-lg);
+  animation: lifeops-sheet-up var(--motion-slow) var(--ease-enter) both;
+}
+.lifeops-sheet-grabber {
+  width: 36px;
+  height: 5px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--muted) 40%, transparent);
+  margin: 8px auto 0;
+}
+
+/* ---------------------------------------------------------------------------
+   Content typography
+--------------------------------------------------------------------------- */
+
+main h1 { letter-spacing: -.035em; line-height: 1.15; }
+main h2 { letter-spacing: -.018em; }
+
+.md {
+  font-size: .9375rem;
+  line-height: 1.65;
+  color: var(--text);
+}
+.md > :first-child { margin-top: 0; }
+.md > :last-child { margin-bottom: 0; }
+.md h1, .md h2, .md h3, .md h4 { margin: 1.4em 0 .5em; letter-spacing: -.02em; }
+.md h1 { font-size: 1.45rem; }
+.md h2 { font-size: 1.2rem; }
+.md h3 { font-size: 1.05rem; }
+.md p, .md ul, .md ol, .md blockquote, .md pre, .md table { margin: .7em 0; }
+.md ul, .md ol { padding-left: 1.35em; }
+.md ul { list-style: disc; }
+.md ol { list-style: decimal; }
+.md li { margin: .2em 0; }
+.md a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+.md strong { font-weight: 600; }
+.md code {
+  border-radius: 6px;
+  background: var(--surface-2);
+  padding: .12em .38em;
+  font-family: var(--font-code);
+  font-size: .85em;
+}
+.md pre {
+  overflow-x: auto;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  padding: .85rem 1rem;
+}
+.md pre code { background: none; padding: 0; }
+.md blockquote {
+  border-left: 3px solid var(--line);
+  padding-left: .9rem;
+  color: var(--muted);
+}
+.md blockquote::before { content: none; }
+.md hr { margin: 1.4em 0; border: 0; border-top: 1px solid var(--line); }
+.md table { width: 100%; border-collapse: collapse; }
+.md th, .md td { border: 1px solid var(--line); padding: .45rem .6rem; text-align: left; }
+.md img { max-width: 100%; border-radius: var(--radius-md); }
+
+/* Dense operational tables get comfortable rows and quiet chrome. */
+main table { width: 100%; border-collapse: collapse; }
+main thead th {
+  font-size: .75rem;
+  font-weight: 600;
+  letter-spacing: .01em;
+  color: var(--muted);
+  white-space: nowrap;
+}
+main tbody td { vertical-align: middle; }
+main tbody tr { transition: background-color var(--motion-fast) ease; }
+
+/* ---------------------------------------------------------------------------
+   Motion
+--------------------------------------------------------------------------- */
+
+@keyframes lifeops-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes lifeops-shimmer { to { transform: translateX(100%); } }
+@keyframes lifeops-sheet-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@keyframes lifeops-modal-in {
+  from { opacity: 0; transform: scale(.96) translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes lifeops-menu-enter {
+  from { opacity: 0; transform: scale(.96) translate(var(--menu-shift-x, 0), var(--menu-shift-y, 0)); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes lifeops-menu-exit {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: scale(.98); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .lifeops-button,
-  .lifeops-button::before,
-  .lifeops-icon-swap > *,
-  .lifeops-text-swap > *,
-  .lifeops-tilt-card,
-  .lifeops-card-stack > *,
-  .lifeops-stagger > * {
-    animation: none !important;
-    transition: none !important;
-    filter: none !important;
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
   }
-  .lifeops-button:active:not(:disabled),
-  .lifeops-button[data-pointer-pressed="true"]:not(:disabled) {
-    transform: none !important;
-    box-shadow: none !important;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .lifeops-menu,
+  .lifeops-overlay {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
+  .lifeops-menu { background: var(--surface); }
+  .lifeops-overlay { background: color-mix(in srgb, var(--overlay) 100%, transparent); }
 }

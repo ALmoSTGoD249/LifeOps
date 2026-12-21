@@ -1,11 +1,11 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Plus, Trash2 } from "lucide-react";
+import { ChevronLeft, Plus, Trash2 } from "lucide-react";
 import { api } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { Article } from "../lib/household";
-import { Button, ErrorNote, Field, SelectField, Spinner } from "../components/ui";
+import { Button, Card, Checkbox, ErrorNote, Field, SelectField, Spinner } from "../components/ui";
 import MarkdownEditor from "../components/MarkdownEditor";
 import { PageHeader } from "./Placeholder";
 
@@ -35,28 +35,60 @@ export default function ArticleEditor() {
   if (editing && existing.isError) return <ErrorNote message={(existing.error as Error).message} />;
 
   return (
-    <div className="max-w-3xl">
-      <Link to={editing ? `/knowledge/${number}` : "/knowledge"} className="mb-4 inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink"><ArrowLeft className="size-4" />Back</Link>
-      <PageHeader title={editing ? `Edit ${number}` : "New article"} />
+    <div className="mx-auto max-w-3xl">
+      <Link to={editing ? `/knowledge/${number}` : "/knowledge"} className="mb-3 inline-flex items-center gap-1 text-[15px] font-medium text-accent">
+        <ChevronLeft className="size-4" />{editing ? "Article" : "Knowledge Base"}
+      </Link>
+      <PageHeader title={editing ? `Edit ${number}` : "New article"} subtitle={editing ? "Update the details and save your changes." : "Write it down once, so nobody has to figure it out twice."} />
       <form onSubmit={submit} className="space-y-5">
-        <Field label="Title" required maxLength={200} autoFocus value={v.title} error={titleErr} onChange={(e) => setV({ ...v, title: e.target.value })} />
-        <div className="grid gap-4 sm:grid-cols-2">
-          <SelectField label="Category" value={v.category_id} onChange={(e) => setV({ ...v, category_id: e.target.value })}><option value="">None</option>{cats.data?.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</SelectField>
-          <Field label="Tags (comma separated)" value={v.tags} onChange={(e) => setV({ ...v, tags: e.target.value })} placeholder="router, wifi" />
-        </div>
-        <div><span className="mb-1.5 block text-xs font-medium text-muted">Content</span><MarkdownEditor value={v.body} onChange={(b) => setV({ ...v, body: b })} /></div>
+        <Card title="Details">
+          <div className="space-y-4">
+            <Field label="Title" required maxLength={200} autoFocus value={v.title} error={titleErr} onChange={(e) => setV({ ...v, title: e.target.value })} />
+            <div className="grid gap-4 sm:grid-cols-2">
+              <SelectField label="Category" value={v.category_id} onChange={(e) => setV({ ...v, category_id: e.target.value })}><option value="">None</option>{cats.data?.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</SelectField>
+              <Field label="Tags (comma separated)" value={v.tags} onChange={(e) => setV({ ...v, tags: e.target.value })} placeholder="router, wifi" />
+            </div>
+          </div>
+        </Card>
+
+        <Card title="Content">
+          <MarkdownEditor value={v.body} onChange={(b) => setV({ ...v, body: b })} />
+        </Card>
+
         {!editing && (
-          <div><div className="mb-2 flex items-center justify-between"><span className="text-xs font-medium text-muted">Protected details (encrypted, never shown in lists)</span><Button type="button" variant="ghost" onClick={() => setSecrets([...secrets, { label: "", value: "" }])}><Plus className="size-4" />Add</Button></div>
-            <ul className="space-y-2">{secrets.map((s, i) => (
-              <li key={i} className="flex gap-2"><input value={s.label} onChange={(e) => setSecrets(secrets.map((x, n) => n === i ? { ...x, label: e.target.value } : x))} placeholder="Label" aria-label="Secret label" className="h-9 min-w-0 flex-1 rounded-lg border border-line bg-surface2 px-3 text-sm focus:border-accent focus:outline-none" />
-                <input value={s.value} type="password" autoComplete="new-password" onChange={(e) => setSecrets(secrets.map((x, n) => n === i ? { ...x, value: e.target.value } : x))} placeholder="Value" aria-label="Secret value" className="h-9 min-w-0 flex-1 rounded-lg border border-line bg-surface2 px-3 text-sm focus:border-accent focus:outline-none" />
-                <button type="button" aria-label="Remove" onClick={() => setSecrets(secrets.filter((_, n) => n !== i))} className="grid size-9 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-danger"><Trash2 className="size-4" /></button></li>))}</ul></div>)}
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
-          <label className="flex items-center gap-2"><span className="text-muted">Status</span><select value={v.status} onChange={(e) => setV({ ...v, status: e.target.value })} className="h-9 rounded-lg border border-line bg-surface2 px-2"><option value="draft">Draft (only you and admins)</option><option value="published">Published</option></select></label>
-          {user?.role === "admin" && <label className="flex items-center gap-2"><input type="checkbox" checked={v.admins_only} onChange={(e) => setV({ ...v, admins_only: e.target.checked })} />Administrators only</label>}
-        </div>
+          <Card
+            title="Protected details"
+            action={<Button type="button" variant="ghost" className="rounded-full" onClick={() => setSecrets([...secrets, { label: "", value: "" }])}><Plus className="size-4" />Add</Button>}
+          >
+            <p className="mb-3 text-xs leading-relaxed text-muted">Encrypted and never shown in lists. Add a label and value for each protected detail.</p>
+            <ul className="space-y-2">
+              {secrets.map((s, i) => (
+                <li key={i} className="flex gap-2">
+                  <input value={s.label} onChange={(e) => setSecrets(secrets.map((x, n) => n === i ? { ...x, label: e.target.value } : x))} placeholder="Label" aria-label="Secret label" className="h-11 min-w-0 flex-1 rounded-xl border border-line bg-surface2 px-3.5 text-sm placeholder:text-muted/60 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30" />
+                  <input value={s.value} type="password" autoComplete="new-password" onChange={(e) => setSecrets(secrets.map((x, n) => n === i ? { ...x, value: e.target.value } : x))} placeholder="Value" aria-label="Secret value" className="h-11 min-w-0 flex-1 rounded-xl border border-line bg-surface2 px-3.5 text-sm placeholder:text-muted/60 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30" />
+                  <button type="button" aria-label={`Remove protected detail ${i + 1}`} onClick={() => setSecrets(secrets.filter((_, n) => n !== i))} className="grid size-11 shrink-0 place-items-center rounded-xl text-muted transition hover:bg-danger/10 hover:text-danger"><Trash2 className="size-4" /></button>
+                </li>
+              ))}
+            </ul>
+          </Card>
+        )}
+
+        <Card title="Publishing">
+          <div className="space-y-4">
+            <SelectField label="Status" value={v.status} onChange={(e) => setV({ ...v, status: e.target.value })}>
+              <option value="draft">Draft (only you and admins)</option>
+              <option value="published">Published</option>
+            </SelectField>
+            {user?.role === "admin" && <Checkbox checked={v.admins_only} onChange={(e) => setV({ ...v, admins_only: e.target.checked })} label="Administrators only" />}
+          </div>
+        </Card>
+
         {save.isError && <ErrorNote message={(save.error as Error).message} />}
-        <div className="flex gap-2"><Button type="submit" variant="primary" busy={save.isPending}>{editing ? "Save changes" : "Create article"}</Button><Button type="button" variant="ghost" onClick={() => nav(-1)}>Cancel</Button></div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <Button type="submit" variant="primary" className="rounded-full" busy={save.isPending}>{editing ? "Save changes" : "Create article"}</Button>
+          <Button type="button" variant="ghost" className="rounded-full" onClick={() => nav(-1)}>Cancel</Button>
+        </div>
       </form>
     </div>
   );

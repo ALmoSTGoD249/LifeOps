@@ -1,12 +1,36 @@
-﻿import type { ButtonHTMLAttributes, CSSProperties, InputHTMLAttributes, ReactNode, SelectHTMLAttributes, HTMLAttributes, ChangeEvent } from "react";
-import { useEffect, useRef, useState } from "react";
-import type { TextareaHTMLAttributes } from "react";
+﻿import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Loader2, X, type LucideIcon } from "lucide-react";
 
 export function cx(...c: (string | false | undefined | null)[]) { return c.filter(Boolean).join(" "); }
 
+/* --------------------------------------------------------------------------
+   Scroll locking shared by sheets, modals and alerts.
+-------------------------------------------------------------------------- */
+let scrollLocks = 0;
+function lockScroll() {
+  if (scrollLocks++ === 0) {
+    document.body.style.overflow = "hidden";
+    const main = document.querySelector<HTMLElement>("main");
+    if (main) {
+      main.dataset.prevOverflow = main.style.overflowY || "";
+      main.style.overflowY = "hidden";
+    }
+  }
+  return () => {
+    if (--scrollLocks === 0) {
+      document.body.style.overflow = "";
+      const main = document.querySelector<HTMLElement>("main");
+      if (main) {
+        main.style.overflowY = main.dataset.prevOverflow || "";
+        delete main.dataset.prevOverflow;
+      }
+    }
+  };
+}
+
 type BtnProps = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "ghost" | "subtle"; busy?: boolean };
-export function Button({ variant = "subtle", busy, className, children, disabled, style, onPointerMove, onPointerLeave, onPointerDown, onPointerUp, onPointerCancel, ...p }: BtnProps) {
+export function Button({ variant = "subtle", busy, className, children, disabled, ...p }: BtnProps) {
   const v = {
     primary: "bg-accent text-accentfg hover:opacity-90",
     subtle: "bg-surface2 text-ink border border-line hover:border-muted/60",
@@ -17,39 +41,7 @@ export function Button({ variant = "subtle", busy, className, children, disabled
       {...p}
       disabled={disabled || busy}
       aria-busy={busy || undefined}
-      data-busy={busy ? "true" : undefined}
-      style={style}
-      onPointerMove={(e) => {
-        const rect = e.currentTarget.getBoundingClientRect();
-        e.currentTarget.style.setProperty("--button-pointer-x", `${e.clientX - rect.left}px`);
-        e.currentTarget.style.setProperty("--button-pointer-y", `${e.clientY - rect.top}px`);
-        e.currentTarget.style.setProperty("--button-magnetic-x", `${(e.clientX - rect.left - rect.width / 2) * .04}px`);
-        e.currentTarget.style.setProperty("--button-magnetic-y", `${(e.clientY - rect.top - rect.height / 2) * .04}px`);
-        onPointerMove?.(e);
-      }}
-      onPointerDown={(e) => {
-        if (!e.currentTarget.disabled && (e.pointerType !== "mouse" || e.button === 0)) {
-          e.currentTarget.dataset.pointerPressed = "true";
-        }
-        onPointerDown?.(e);
-      }}
-      onPointerUp={(e) => {
-        delete e.currentTarget.dataset.pointerPressed;
-        onPointerUp?.(e);
-      }}
-      onPointerCancel={(e) => {
-        delete e.currentTarget.dataset.pointerPressed;
-        onPointerCancel?.(e);
-      }}
-      onPointerLeave={(e) => {
-        delete e.currentTarget.dataset.pointerPressed;
-        e.currentTarget.style.removeProperty("--button-pointer-x");
-        e.currentTarget.style.removeProperty("--button-pointer-y");
-        e.currentTarget.style.removeProperty("--button-magnetic-x");
-        e.currentTarget.style.removeProperty("--button-magnetic-y");
-        onPointerLeave?.(e);
-      }}
-      className={cx("lifeops-button touch-manipulation select-none inline-flex min-h-10 min-w-10 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-3.5 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:pointer-events-none disabled:opacity-50", v, className)}
+      className={cx("lifeops-button inline-flex min-h-10 min-w-10 touch-manipulation select-none items-center justify-center gap-2 whitespace-nowrap rounded-xl px-3.5 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:pointer-events-none disabled:opacity-50", v, className)}
     >
       {busy && <Loader2 aria-hidden="true" className="size-4 motion-safe:animate-spin" />}{children}
     </button>
@@ -143,7 +135,7 @@ export function HoldToDelete({
       aria-valuemax={100}
       aria-valuenow={Math.round(progress * 100)}
       data-holding={progress > 0 && progress < 1 ? "true" : undefined}
-      style={{ ...p.style, "--hold-progress": `${progress * 100}%` } as CSSProperties}
+      style={{ ...p.style, "--hold-progress": `${progress * 100}%` } as React.CSSProperties}
       onPointerDown={startHold}
       onPointerUp={finishPointer}
       onPointerCancel={(event) => {
@@ -181,35 +173,10 @@ export function Skeleton({ variant = "text", className, width, height, shimmer =
     ...(width !== undefined ? { width } : {}),
     ...(height !== undefined ? { height } : {}),
   };
-  return <span aria-hidden="true" style={style} className={cx("lifeops-skeleton block", `lifeops-skeleton--${variant}`, shimmer && "is-shimmering", reveal && "is-revealing", className)} />;
+  return <span aria-hidden="true" style={style} className={cx("lifeops-skeleton block", `lifeops-skeleton--${variant}`, !shimmer && "[&::after]:hidden", reveal && "is-revealing", className)} />;
 }
 
-/** Small motion primitives. They are intentionally content-agnostic so they can be
- * composed in dense screens without bringing another animation dependency. */
-export function TiltCard({ children, className, intensity = 8, ...p }: HTMLAttributes<HTMLDivElement> & { intensity?: number }) {
-  return <div {...p} className={cx("lifeops-tilt-card", className)}
-    onPointerMove={(e) => {
-      const r = e.currentTarget.getBoundingClientRect();
-      e.currentTarget.style.setProperty("--tilt-x", `${((e.clientY - r.top) / r.height - .5) * -intensity}deg`);
-      e.currentTarget.style.setProperty("--tilt-y", `${((e.clientX - r.left) / r.width - .5) * intensity}deg`);
-      p.onPointerMove?.(e);
-    }}
-    onPointerLeave={(e) => {
-      e.currentTarget.style.removeProperty("--tilt-x");
-      e.currentTarget.style.removeProperty("--tilt-y");
-      p.onPointerLeave?.(e);
-    }}>{children}</div>;
-}
-
-export function NumberPopIn({ value, className }: { value: ReactNode; className?: string }) {
-  return <span key={String(value)} className={cx("lifeops-number-pop", className)}>{value}</span>;
-}
-
-/**
- * Rolls only when a settled value changes. Keeping the previous and next
- * values in the viewport avoids the distracting scale-from-zero treatment
- * used by the older number pop primitive.
- */
+/** Rolls only when a settled value changes. */
 export function RollNumber({ value, className }: { value: number | string; className?: string }) {
   const next = String(value);
   const [shown, setShown] = useState(next);
@@ -238,90 +205,30 @@ export function RollNumber({ value, className }: { value: number | string; class
 
   return (
     <span aria-label={next} className={cx("relative inline-block overflow-hidden align-bottom", className)}>
-      <span aria-hidden="true" className={cx("block transition-transform duration-250 ease-out motion-reduce:transition-none", rolling ? "-translate-y-full" : "translate-y-0")}>{shown}</span>
-      <span aria-hidden="true" className={cx("absolute inset-x-0 top-0 block transition-transform duration-250 ease-out motion-reduce:transition-none", rolling ? "translate-y-0" : "translate-y-full")}>{incoming}</span>
+      <span aria-hidden="true" className={cx("block transition-transform duration-[250ms] ease-out motion-reduce:transition-none", rolling ? "-translate-y-full" : "translate-y-0")}>{shown}</span>
+      <span aria-hidden="true" className={cx("absolute inset-x-0 top-0 block transition-transform duration-[250ms] ease-out motion-reduce:transition-none", rolling ? "translate-y-0" : "translate-y-full")}>{incoming}</span>
     </span>
   );
 }
 
-export function TextSwap({ children, alternate, active = false, className }: { children: ReactNode; alternate: ReactNode; active?: boolean; className?: string }) {
-  return <span className={cx("lifeops-text-swap", active && "is-active", className)}><span>{children}</span><span aria-hidden={!active}>{alternate}</span></span>;
-}
-
-export function ConfettiBurst({ active = false, count = 12, className }: { active?: boolean; count?: number; className?: string }) {
-  return <span aria-hidden="true" className={cx("lifeops-confetti", active && "is-active", className)}>{Array.from({ length: count }, (_, i) => <i key={i} style={{ "--confetti-i": i } as CSSProperties} />)}</span>;
-}
-
-export function GooeyPlus({ children = "+", className, ...p }: ButtonHTMLAttributes<HTMLButtonElement>) {
-  return <button {...p} type={p.type ?? "button"} className={cx("lifeops-gooey-plus", className)}><span>{children}</span></button>;
-}
-
-export function IconSwap({ icon, activeIcon, active = false, className }: { icon: ReactNode; activeIcon: ReactNode; active?: boolean; className?: string }) {
-  return <span className={cx("lifeops-icon-swap", active && "is-active", className)}><span>{icon}</span><span aria-hidden={!active}>{activeIcon}</span></span>;
-}
-
-export function SuccessCheck({ complete = true, size = 28, className }: { complete?: boolean; size?: number; className?: string }) {
-  return <span aria-label={complete ? "Success" : undefined} role={complete ? "img" : undefined} style={{ width: size, height: size }} className={cx("lifeops-success-check", complete && "is-complete", className)}><svg viewBox="0 0 24 24"><path d="m6 12.5 4 4L18.5 8" /></svg></span>;
-}
-
-export function AvatarGroupHover({ avatars, max = 5, className }: { avatars: { name: string; src?: string | null }[]; max?: number; className?: string }) {
-  const shown = avatars.slice(0, max);
-  return <div className={cx("lifeops-avatar-group", className)}>{shown.map((avatar, i) => <span key={`${avatar.name}-${i}`} style={{ zIndex: shown.length - i }}><Avatar {...avatar} size={32} /></span>)}{avatars.length > max && <span className="lifeops-avatar-more">+{avatars.length - max}</span>}</div>;
-}
-
-export function CardStack({ cards, className }: { cards: ReactNode[]; className?: string }) {
-  return <div className={cx("lifeops-card-stack", className)}>{cards.map((card, i) => <div key={i} style={{ "--stack-i": i, "--stagger-index": i } as CSSProperties}>{card}</div>)}</div>;
-}
-
-export function ErrorShake({ children, shake = false, className }: { children: ReactNode; shake?: boolean; className?: string }) {
-  return <div className={cx("lifeops-error-shake", shake && "is-shaking", className)}>{children}</div>;
-}
-
-type InputClearProps = Omit<InputHTMLAttributes<HTMLInputElement>, "value" | "onChange"> & { value: string; onChange: (event: ChangeEvent<HTMLInputElement>) => void; onClear?: () => void };
-export function InputClear({ value, onChange, onClear, className, ...p }: InputClearProps) {
-  return <span className="lifeops-input-clear"><input {...p} value={value} onChange={onChange} className={className} />{value && <button type="button" aria-label="Clear input" onClick={onClear ?? (() => onChange({ target: { value: "" } } as ChangeEvent<HTMLInputElement>))}><X /></button>}</span>;
-}
-
-export function ShimmerText({ children, className }: { children: ReactNode; className?: string }) {
-  return <span className={cx("lifeops-shimmer-text", className)}>{children}</span>;
-}
-
-export function OrganicShimmer({ children, className }: { children: ReactNode; className?: string }) {
-  return <span className={cx("lifeops-organic-shimmer", className)}>{children}</span>;
-}
-
-export function LikeButton({ liked: controlledLiked, onChange, className, children = "Like", ...p }: ButtonHTMLAttributes<HTMLButtonElement> & { liked?: boolean; onChange?: (liked: boolean) => void }) {
-  const [internalLiked, setInternalLiked] = useState(controlledLiked ?? false);
-  const liked = controlledLiked ?? internalLiked;
-  return <button {...p} type={p.type ?? "button"} aria-pressed={liked} onClick={(e) => { const next = !liked; if (controlledLiked === undefined) setInternalLiked(next); onChange?.(next); p.onClick?.(e); }} className={cx("lifeops-like-button", liked && "is-liked", className)}><span aria-hidden="true">♥</span>{children}</button>;
-}
-
-export function LearnMoreHover({ children = "Learn more", className, ...p }: ButtonHTMLAttributes<HTMLButtonElement>) {
-  return <button {...p} type={p.type ?? "button"} className={cx("lifeops-learn-more", className)}>{children}<span aria-hidden="true">↗</span></button>;
-}
-
-export function CheckboxCheck({ checked, onChange, className, label, ...p }: InputHTMLAttributes<HTMLInputElement> & { label?: ReactNode }) {
-  return <label className={cx("lifeops-checkbox-check", className)}><input {...p} type="checkbox" checked={checked} onChange={onChange} /><span aria-hidden="true"><svg viewBox="0 0 16 16"><path d="m3 8 3 3 7-7" /></svg></span>{label}</label>;
-}
-
-export function Field({ label, error, ...p }: InputHTMLAttributes<HTMLInputElement> & { label: string; error?: string }) {
+export function Field({ label, error, className, ...p }: InputHTMLAttributes<HTMLInputElement> & { label: string; error?: string }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block text-xs font-medium text-muted">{label}</span>
-      <input {...p} className="h-10 w-full rounded-lg border border-line bg-surface2 px-3 text-sm text-ink placeholder:text-muted/60 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30" />
+      <span className="mb-1.5 block text-[13px] font-medium text-muted">{label}</span>
+      <input {...p} className={cx("h-11 w-full rounded-xl border border-line bg-surface2 px-3.5 text-sm text-ink placeholder:text-muted/60 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30", className)} />
       {error && <span className="mt-1 block text-xs text-danger">{error}</span>}
     </label>
   );
 }
 
 export function Select(p: SelectHTMLAttributes<HTMLSelectElement>) {
-  return <select {...p} className={cx("h-9 rounded-lg border border-line bg-surface2 px-2 text-sm text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30 disabled:opacity-50", p.className)} />;
+  return <select {...p} className={cx("h-10 rounded-xl border border-line bg-surface2 px-2.5 text-sm text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30 disabled:opacity-50", p.className)} />;
 }
 
 export function Card({ title, action, children, className }: { title?: string; action?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <section className={cx("lifeops-card overflow-hidden rounded-xl border border-line bg-surface", className)}>
-      {title && <header className="lifeops-card-header flex items-center justify-between border-b border-line px-5 py-3"><h2 className="text-sm font-medium">{title}</h2>{action}</header>}
+    <section className={cx("lifeops-card overflow-hidden", className)}>
+      {title && <header className="lifeops-card-header flex items-center justify-between gap-3"><h2>{title}</h2>{action}</header>}
       <div className="p-5">{children}</div>
     </section>
   );
@@ -337,8 +244,8 @@ export function Avatar({ name, src, size = 32 }: { name: string; src?: string | 
 export function EmptyState({ icon: Icon, title, text, children }: { icon: LucideIcon; title: string; text: string; children?: ReactNode }) {
   return (
     <div className="grid place-items-center px-6 py-14 text-center">
-      <span className="mb-4 grid size-12 place-items-center rounded-xl border border-line bg-surface2 text-muted"><Icon className="size-5" /></span>
-      <h3 className="text-base font-medium">{title}</h3>
+      <span className="mb-4 grid size-12 place-items-center rounded-2xl border border-line bg-surface2 text-muted"><Icon className="size-5" /></span>
+      <h3 className="text-base font-semibold">{title}</h3>
       <p className="mt-1.5 max-w-sm text-sm text-muted">{text}</p>
       {children && <div className="mt-5">{children}</div>}
     </div>
@@ -346,29 +253,66 @@ export function EmptyState({ icon: Icon, title, text, children }: { icon: Lucide
 }
 
 export function Spinner() { return <div role="status" aria-label="Loading" className="grid h-full place-items-center"><Loader2 aria-hidden="true" className="size-5 motion-safe:animate-spin text-muted" /></div>; }
-export function ErrorNote({ message }: { message: string }) { return <p role="alert" className="rounded-lg border border-danger/40 bg-danger/10 px-3 py-2 text-sm text-danger">{message}</p>; }
+export function ErrorNote({ message }: { message: string }) { return <p role="alert" className="rounded-xl border border-danger/40 bg-danger/10 px-3.5 py-2.5 text-sm text-danger">{message}</p>; }
 
+/* --------------------------------------------------------------------------
+   Modal: iOS sheet on phones, centered dialog from tablet up. Traps focus,
+   restores it on close, locks the page scroller and labels itself properly.
+-------------------------------------------------------------------------- */
 export function Modal({ title, onClose, children, wide }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean }) {
+  const titleId = useId();
+  const panel = useRef<HTMLDivElement>(null);
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
+
   useEffect(() => {
-    const h = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
-    window.addEventListener("keydown", h);
-    return () => window.removeEventListener("keydown", h);
-  }, [onClose]);
+    const previous = document.activeElement as HTMLElement | null;
+    const unlock = lockScroll();
+    const focusTimer = window.setTimeout(() => {
+      const target = panel.current?.querySelector<HTMLElement>('input:not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled]), [data-autofocus]')
+        ?? panel.current?.querySelector<HTMLElement>("button:not([disabled])")
+        ?? panel.current;
+      target?.focus({ preventScroll: true });
+    }, 30);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") { e.preventDefault(); closeRef.current(); return; }
+      if (e.key !== "Tab") return;
+      const items = panel.current?.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])');
+      if (!items?.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.clearTimeout(focusTimer);
+      window.removeEventListener("keydown", onKey);
+      unlock();
+      previous?.focus?.();
+    };
+  }, []);
+
   return (
-    <div className="lifeops-overlay fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4" onMouseDown={onClose}>
-      <div role="dialog" aria-modal="true" aria-label={title} onMouseDown={(e) => e.stopPropagation()} className={cx("lifeops-modal-panel max-h-[92svh] w-full overflow-auto rounded-t-2xl border border-line bg-surface shadow-[var(--shadow)] sm:rounded-2xl", wide ? "max-w-3xl" : "max-w-xl")}>
-        <header className="sticky top-0 flex items-center justify-between border-b border-line bg-surface px-5 py-3.5"><h2 className="text-sm font-medium">{title}</h2><button aria-label="Close" onClick={onClose} className="grid size-8 place-items-center rounded-lg text-muted hover:bg-surface2"><X className="size-4" /></button></header>
-        <div className="p-5">{children}</div>
+    <div className="lifeops-overlay fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div ref={panel} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1} className={cx("lifeops-modal-panel max-h-[92svh] w-full overflow-auto outline-none sm:max-h-[85svh]", wide ? "max-w-3xl" : "max-w-xl")}>
+        <header className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-line bg-surface/95 px-5 py-3.5 backdrop-blur-xl">
+          <h2 id={titleId} className="text-[17px] font-semibold tracking-tight">{title}</h2>
+          <button aria-label="Close" onClick={onClose} className="grid size-9 place-items-center rounded-full bg-surface2 text-muted transition hover:text-ink">
+            <X className="size-4" />
+          </button>
+        </header>
+        <div className="p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">{children}</div>
       </div>
     </div>
   );
 }
 
-export function TextArea({ label, error, ...p }: TextareaHTMLAttributes<HTMLTextAreaElement> & { label: string; error?: string }) {
+export function TextArea({ label, error, className, ...p }: TextareaHTMLAttributes<HTMLTextAreaElement> & { label: string; error?: string }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block text-xs font-medium text-muted">{label}</span>
-        <textarea {...p} className="min-h-24 w-full rounded-lg border border-line bg-surface2 px-3 py-2 text-sm text-ink placeholder:text-muted/60 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30" />
+      <span className="mb-1.5 block text-[13px] font-medium text-muted">{label}</span>
+      <textarea {...p} className={cx("min-h-24 w-full rounded-xl border border-line bg-surface2 px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/60 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30", className)} />
       {error && <span className="mt-1 block text-xs text-danger">{error}</span>}
     </label>
   );
@@ -377,8 +321,111 @@ export function TextArea({ label, error, ...p }: TextareaHTMLAttributes<HTMLText
 export function SelectField({ label, children, ...p }: SelectHTMLAttributes<HTMLSelectElement> & { label: string }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block text-xs font-medium text-muted">{label}</span>
-      <Select {...p} className="h-10 w-full">{children}</Select>
+      <span className="mb-1.5 block text-[13px] font-medium text-muted">{label}</span>
+      <Select {...p} className="h-11 w-full">{children}</Select>
+    </label>
+  );
+}
+
+/* --------------------------------------------------------------------------
+   Alerts: iOS-style confirm and prompt sheets replacing window.confirm /
+   window.prompt. Mount <DialogHost /> once near the app root.
+-------------------------------------------------------------------------- */
+export type ConfirmOptions = { title: string; message?: string; confirmLabel?: string; cancelLabel?: string; destructive?: boolean };
+export type PromptOptions = ConfirmOptions & { defaultValue?: string; placeholder?: string; required?: boolean };
+
+type DialogState =
+  | { kind: "confirm"; opts: ConfirmOptions; resolve: (v: boolean) => void }
+  | { kind: "prompt"; opts: PromptOptions; resolve: (v: string | null) => void };
+
+let pushDialog: ((d: DialogState | null) => void) | null = null;
+
+export function confirmDialog(opts: ConfirmOptions): Promise<boolean> {
+  return new Promise((resolve) => {
+    if (!pushDialog) { resolve(window.confirm(opts.message ?? opts.title)); return; }
+    pushDialog({ kind: "confirm", opts, resolve });
+  });
+}
+
+export function promptDialog(opts: PromptOptions): Promise<string | null> {
+  return new Promise((resolve) => {
+    if (!pushDialog) { resolve(window.prompt(opts.message ?? opts.title, opts.defaultValue ?? "")); return; }
+    pushDialog({ kind: "prompt", opts, resolve });
+  });
+}
+
+export function DialogHost() {
+  const [dialog, setDialog] = useState<DialogState | null>(null);
+  const [value, setValue] = useState("");
+  const input = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    pushDialog = (d) => {
+      setDialog(d);
+      if (d?.kind === "prompt") setValue(d.opts.defaultValue ?? "");
+    };
+    return () => { pushDialog = null; };
+  }, []);
+
+  useEffect(() => {
+    if (!dialog) return;
+    const unlock = lockScroll();
+    const timer = window.setTimeout(() => input.current?.focus({ preventScroll: true }), 30);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") { e.preventDefault(); cancel(); }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => { window.clearTimeout(timer); window.removeEventListener("keydown", onKey); unlock(); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dialog]);
+
+  if (!dialog) return null;
+  const { opts } = dialog;
+  const cancel = () => {
+    if (dialog.kind === "confirm") dialog.resolve(false);
+    else dialog.resolve(null);
+    setDialog(null);
+  };
+  const confirm = () => {
+    if (dialog.kind === "confirm") dialog.resolve(true);
+    else dialog.resolve(value);
+    setDialog(null);
+  };
+  const disabled = dialog.kind === "prompt" && dialog.opts.required && !value.trim();
+
+  return (
+    <div className="lifeops-overlay fixed inset-0 z-[60] grid place-items-center px-8" onMouseDown={(e) => { if (e.target === e.currentTarget) cancel(); }}>
+      <div role="alertdialog" aria-modal="true" aria-labelledby="lifeops-dialog-title" className="lifeops-dialog w-full max-w-[300px] overflow-hidden rounded-[22px] border border-line bg-surface text-center shadow-[var(--shadow-lg)]">
+        <div className="px-5 pb-4 pt-5">
+          <h2 id="lifeops-dialog-title" className="text-[17px] font-semibold leading-tight tracking-tight">{opts.title}</h2>
+          {opts.message && <p className="mt-1.5 text-[13px] leading-snug text-muted">{opts.message}</p>}
+          {dialog.kind === "prompt" && (
+            <input
+              ref={input}
+              value={value}
+              aria-label={opts.title}
+              onChange={(e) => setValue(e.target.value)}
+              placeholder={dialog.opts.placeholder}
+              onKeyDown={(e) => { if (e.key === "Enter" && !disabled) confirm(); }}
+              className="mt-3 h-10 w-full rounded-lg border border-line bg-surface2 px-3 text-center text-[15px] text-ink outline-none focus:border-accent focus:ring-2 focus:ring-accent/30"
+            />
+          )}
+        </div>
+        <div className="grid grid-cols-2 border-t border-line">
+          <button onClick={cancel} className="min-h-11 border-r border-line px-2 text-[17px] text-accent transition active:bg-surface2">{opts.cancelLabel ?? "Cancel"}</button>
+          <button onClick={confirm} disabled={disabled} className="min-h-11 px-2 text-[17px] font-semibold transition active:bg-surface2 disabled:opacity-40" style={{ color: opts.destructive ? "var(--danger)" : "var(--accent)" }}>{opts.confirmLabel ?? (opts.destructive ? "Delete" : "OK")}</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* Kept for callers that need a controlled checkbox with a label. */
+export function Checkbox({ checked, onChange, label, className, ...p }: InputHTMLAttributes<HTMLInputElement> & { label?: ReactNode }) {
+  return (
+    <label className={cx("inline-flex items-center gap-2.5 text-sm", className)}>
+      <input {...p} type="checkbox" checked={checked} onChange={onChange} className="toggle-squash" />
+      {label}
     </label>
   );
 }

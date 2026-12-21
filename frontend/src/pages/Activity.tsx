@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Activity } from "lucide-react";
 import { api } from "../lib/api";
-import { Card, EmptyState, ErrorNote, Select, Spinner } from "../components/ui";
+import { Card, EmptyState, ErrorNote, Select, Skeleton } from "../components/ui";
 import { fmt } from "../lib/incidents";
 import { PageHeader } from "./Placeholder";
 
@@ -27,6 +27,22 @@ function label(a: Row) {
   return map[a.action] || `${who} ${a.action.replace(/_/g, " ")} ${rec}`;
 }
 
+function ActivityLoading() {
+  return (
+    <ul aria-label="Loading activity" className="divide-y divide-line">
+      {[0, 1, 2, 3].map((row) => (
+        <li key={row} className="flex items-start justify-between gap-4 py-3.5 first:pt-0 last:pb-0">
+          <div className="min-w-0 flex-1">
+            <Skeleton className="h-4 w-3/5" />
+            <Skeleton className="mt-2 h-3 w-2/5" />
+          </div>
+          <Skeleton className="h-3 w-20 shrink-0" />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export default function ActivityPage() {
   const [type, setType] = useState("");
   const q = useQuery({ queryKey: ["activity", type], queryFn: () => api<{ items: Row[] }>(`/activity?limit=80${type ? `&record_type=${encodeURIComponent(type)}` : ""}`), refetchInterval: 15000 });
@@ -35,16 +51,23 @@ export default function ActivityPage() {
   return (
     <div className="mx-auto max-w-[1100px] space-y-6">
       <PageHeader title="Activity" subtitle="A chronological audit trail of changes across the household." />
-      <Card title="Recent activity" action={<Select aria-label="Record type" value={type} onChange={(e) => setType(e.target.value)}><option value="">All records</option>{types.map((t) => <option key={t} value={t}>{t}</option>)}</Select>}>
-        {q.isLoading ? <div className="h-40"><Spinner /></div> : q.isError ? <ErrorNote message={(q.error as Error).message} /> : items.length === 0 ? <EmptyState icon={Activity} title="No activity yet" text="Changes to records will appear here." /> : (
+      <Card
+        title="Recent activity"
+        action={<Select aria-label="Record type" value={type} onChange={(e) => setType(e.target.value)} className="h-9 rounded-full"><option value="">All records</option>{types.map((t) => <option key={t} value={t}>{t}</option>)}</Select>}
+      >
+        {q.isLoading ? <ActivityLoading /> : q.isError ? <ErrorNote message={(q.error as Error).message} /> : items.length === 0 ? <EmptyState icon={Activity} title="No activity yet" text="Changes to records will appear here." /> : (
           <ul className="divide-y divide-line">
             {items.map((a) => (
-              <li key={a.id} className="flex items-start justify-between gap-4 py-3 first:pt-0 last:pb-0">
+              <li key={a.id} className="flex items-start justify-between gap-4 py-3.5 first:pt-0 last:pb-0">
                 <div className="min-w-0">
-                  <p className="text-sm text-ink">{a.url ? <Link to={a.url} className="hover:text-accent hover:underline">{label(a)}</Link> : label(a)}</p>
-                  <p className="mt-1 text-xs text-muted">{a.record_type}{a.record_number ? ` · ${a.record_number}` : ""}{Object.keys(a.details || {}).length ? ` · ${Object.keys(a.details).slice(0, 2).join(", ")}` : ""}</p>
+                  <p className="text-sm leading-snug text-ink">{a.url ? <Link to={a.url} className="font-medium hover:text-accent hover:underline">{label(a)}</Link> : label(a)}</p>
+                  <p className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[11px] text-muted">
+                    <span className="rounded-full bg-surface2 px-2 py-0.5 font-mono">{a.record_type}</span>
+                    {a.record_number && <span className="font-mono">· {a.record_number}</span>}
+                    {Object.keys(a.details || {}).length ? <span>· {Object.keys(a.details).slice(0, 2).join(", ")}</span> : null}
+                  </p>
                 </div>
-                <span className="shrink-0 text-xs text-muted">{fmt(a.created_at)}</span>
+                <span className="shrink-0 text-[11px] text-muted">{fmt(a.created_at)}</span>
               </li>
             ))}
           </ul>

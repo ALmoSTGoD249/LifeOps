@@ -36,24 +36,49 @@ export default function ScheduleForm({ initial, presetAsset, busy, error, submit
     onSubmit({ name: v.name.trim(), description: v.description, asset_number: v.asset || null, frequency: v.frequency, interval: v.interval, lead_days: v.lead, from_completion: v.fromCompletion, priority: v.priority,
       assigned_to_id: v.assignee || null, is_active: v.active, checklist: v.checklist.split("\n").map((s) => s.trim()).filter(Boolean), ...(initial ? { next_due: due } : { first_due: due }) });
   };
+  const sectionTitle = "text-[11px] font-semibold uppercase tracking-[0.08em] text-muted";
   return (
-    <form ref={errorRef} onSubmit={submit} className="space-y-4">
-      <Field label="Name" required maxLength={200} autoFocus value={v.name} error={nameErr} onChange={(e) => set("name", e.target.value)} placeholder="e.g. Replace water purifier filter" />
-      <TextArea label="Description" value={v.description} onChange={(e) => set("description", e.target.value)} />
-      <div className="grid gap-4 sm:grid-cols-2">
-        <SelectField label="Asset" value={v.asset} onChange={(e) => set("asset", e.target.value)}><option value="">None</option>{assets.map((a) => <option key={a.number} value={a.number}>{a.number} {a.name}</option>)}</SelectField>
-        <SelectField label="Assigned to" value={v.assignee} onChange={(e) => set("assignee", e.target.value)}><option value="">Unassigned</option>{members.map((m) => <option key={m.id} value={m.id}>{m.full_name}</option>)}</SelectField>
-        <div className="grid grid-cols-2 gap-3"><SelectField label="Repeats" value={v.frequency} onChange={(e) => set("frequency", e.target.value)}>{FREQS.map((f) => <option key={f} value={f}>{f[0].toUpperCase() + f.slice(1)}</option>)}</SelectField>
-          <Field label="Every" type="number" min={1} max={60} value={v.interval} onChange={(e) => set("interval", Math.max(1, Number(e.target.value) || 1))} /></div>
-        <Field label={initial ? "Next due" : "First due"} type="datetime-local" value={v.due} error={dueErr} onChange={(e) => set("due", e.target.value)} />
-        <Field label="Create the task this many days before" type="number" min={0} max={90} value={v.lead} onChange={(e) => set("lead", Math.max(0, Number(e.target.value) || 0))} />
-        <SelectField label="Priority" value={v.priority} onChange={(e) => set("priority", Number(e.target.value))}>{[1, 2, 3, 4].map((p) => <option key={p} value={p}>P{p} {PRIORITY_LABEL[p]}</option>)}</SelectField>
-      </div>
-      <TextArea label="Checklist (one item per line, copied onto every task)" value={v.checklist} onChange={(e) => set("checklist", e.target.value)} />
-      <div className="space-y-2 text-sm"><label className="flex items-center gap-2"><input className="toggle-squash" type="checkbox" checked={v.fromCompletion} onChange={(e) => set("fromCompletion", e.target.checked)} />Count the next due date from when it is completed, not from the old due date</label>
-        <label className="flex items-center gap-2"><input className="toggle-squash" type="checkbox" checked={v.active} onChange={(e) => set("active", e.target.checked)} />Active</label></div>
+    <form ref={errorRef} onSubmit={submit} className="space-y-5">
+      <section aria-labelledby="schedule-form-basics" className="space-y-3">
+        <h3 id="schedule-form-basics" className={sectionTitle}>Schedule</h3>
+        <Field label="Name" required maxLength={200} autoFocus value={v.name} error={nameErr} onChange={(e) => set("name", e.target.value)} placeholder="e.g. Replace water purifier filter" />
+        <TextArea label="Description" value={v.description} onChange={(e) => set("description", e.target.value)} />
+        <div className="grid gap-3 sm:grid-cols-2">
+          <SelectField label="Asset" value={v.asset} onChange={(e) => set("asset", e.target.value)}><option value="">None</option>{assets.map((a) => <option key={a.number} value={a.number}>{a.number} {a.name}</option>)}</SelectField>
+          <SelectField label="Assigned to" value={v.assignee} onChange={(e) => set("assignee", e.target.value)}><option value="">Unassigned</option>{members.map((m) => <option key={m.id} value={m.id}>{m.full_name}</option>)}</SelectField>
+          <div className="grid grid-cols-2 gap-3">
+            <SelectField label="Repeats" value={v.frequency} onChange={(e) => set("frequency", e.target.value)}>{FREQS.map((f) => <option key={f} value={f}>{f[0].toUpperCase() + f.slice(1)}</option>)}</SelectField>
+            <Field label="Every" type="number" min={1} max={60} value={v.interval} onChange={(e) => set("interval", Math.max(1, Number(e.target.value) || 1))} />
+          </div>
+          <Field label={initial ? "Next due" : "First due"} type="datetime-local" value={v.due} error={dueErr} onChange={(e) => set("due", e.target.value)} />
+          <Field label="Create the task this many days before" type="number" min={0} max={90} value={v.lead} onChange={(e) => set("lead", Math.max(0, Number(e.target.value) || 0))} />
+          <SelectField label="Priority" value={v.priority} onChange={(e) => set("priority", Number(e.target.value))}>{[1, 2, 3, 4].map((p) => <option key={p} value={p}>P{p} {PRIORITY_LABEL[p]}</option>)}</SelectField>
+        </div>
+      </section>
+
+      <section aria-labelledby="schedule-form-checklist" className="space-y-3 border-t border-line pt-4">
+        <h3 id="schedule-form-checklist" className={sectionTitle}>Checklist</h3>
+        <TextArea label="Checklist (one item per line, copied onto every task)" value={v.checklist} onChange={(e) => set("checklist", e.target.value)} />
+      </section>
+
+      <section aria-labelledby="schedule-form-options" className="space-y-2 border-t border-line pt-4">
+        <h3 id="schedule-form-options" className={sectionTitle}>Options</h3>
+        <label className="flex items-start gap-3 rounded-xl border border-line bg-surface2/40 p-3 text-sm">
+          <input className="toggle-squash mt-0.5" type="checkbox" checked={v.fromCompletion} onChange={(e) => set("fromCompletion", e.target.checked)} />
+          <span>Count the next due date from when it is completed, not from the old due date</span>
+        </label>
+        <label className="flex items-center gap-3 rounded-xl border border-line bg-surface2/40 p-3 text-sm">
+          <input className="toggle-squash" type="checkbox" checked={v.active} onChange={(e) => set("active", e.target.checked)} />
+          <span>Active</span>
+        </label>
+      </section>
+
       {error && <ErrorNote message={error} />}
-      <div className="flex gap-2"><Button type="submit" variant="primary" busy={busy}>{submitLabel}</Button><Button type="button" variant="ghost" onClick={onCancel}>Cancel</Button></div>
+
+      <div className="flex flex-col-reverse gap-2 border-t border-line pt-4 sm:flex-row sm:justify-end">
+        <Button type="button" variant="ghost" className="rounded-full" onClick={onCancel}>Cancel</Button>
+        <Button type="submit" variant="primary" className="rounded-full" busy={busy}>{submitLabel}</Button>
+      </div>
     </form>
   );
 }

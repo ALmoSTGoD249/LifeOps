@@ -2,7 +2,7 @@
 import { useAuth } from "./lib/auth";
 import { NAV } from "./nav";
 import Layout from "./components/Layout";
-import { Spinner } from "./components/ui";
+import { DialogHost, Spinner } from "./components/ui";
 import Login from "./pages/Login";
 import Overview from "./pages/Overview";
 import Placeholder from "./pages/Placeholder";
@@ -31,6 +31,7 @@ export default function App() {
   if (loading) return <div className="min-h-svh h-[100svh]"><Spinner /></div>;
   if (!user) return <Login />;
   return (
+    <>
     <Routes>
       <Route element={<Layout />}>
         <Route index element={<Overview />} />
@@ -58,5 +59,7 @@ export default function App() {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>
+    <DialogHost />
+    </>
   );
 }
